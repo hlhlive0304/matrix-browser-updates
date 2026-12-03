@@ -621,6 +621,10 @@
     width: calc(var(--spacing) * 9);
   }
 
+  .w-10 {
+    width: calc(var(--spacing) * 10);
+  }
+
   .w-16 {
     width: calc(var(--spacing) * 16);
   }
@@ -1202,6 +1206,16 @@
     background-color: var(--color-emerald-600);
   }
 
+  .bg-emerald-600\/20 {
+    background-color: #00976733;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-emerald-600\/20 {
+      background-color: color-mix(in oklab, var(--color-emerald-600) 20%, transparent);
+    }
+  }
+
   .bg-emerald-950\/40 {
     background-color: #002c2266;
   }
@@ -1631,12 +1645,20 @@
     padding-right: var(--spacing);
   }
 
+  .pr-2 {
+    padding-right: calc(var(--spacing) * 2);
+  }
+
   .pr-3 {
     padding-right: calc(var(--spacing) * 3);
   }
 
   .pb-3 {
     padding-bottom: calc(var(--spacing) * 3);
+  }
+
+  .pl-4 {
+    padding-left: calc(var(--spacing) * 4);
   }
 
   .pl-8 {
@@ -1992,12 +2014,32 @@
       background-color: var(--color-emerald-500);
     }
 
+    .hover\:bg-emerald-600\/30:hover {
+      background-color: #0097674d;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-emerald-600\/30:hover {
+        background-color: color-mix(in oklab, var(--color-emerald-600) 30%, transparent);
+      }
+    }
+
     .hover\:bg-indigo-400:hover {
       background-color: var(--color-indigo-400);
     }
 
     .hover\:bg-indigo-500:hover {
       background-color: var(--color-indigo-500);
+    }
+
+    .hover\:bg-indigo-600\/15:hover {
+      background-color: #4f39f626;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-indigo-600\/15:hover {
+        background-color: color-mix(in oklab, var(--color-indigo-600) 15%, transparent);
+      }
     }
 
     .hover\:bg-rose-500\/30:hover {

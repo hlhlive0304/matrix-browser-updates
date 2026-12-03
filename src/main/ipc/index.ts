@@ -84,6 +84,18 @@ export function registerIpcHandlers(deps: RegisterIpcDeps): void {
     return true
   })
 
+  ipcMain.handle('profiles:launchBatch', async (_e, profileIds: string[]) => {
+    return launcher.launchBatchManual(profileIds)
+  })
+
+  ipcMain.handle('profiles:stopBatch', async (_e, profileIds?: string[]) => {
+    return launcher.stopBatchProfiles(profileIds)
+  })
+
+  ipcMain.handle('profiles:tileWindows', async () => {
+    return launcher.tileRunningWindows()
+  })
+
   ipcMain.handle('profiles:openFolder', (_e, profileId: string) => {
     const dir = db.getProfileUserDataDir(profileId)
     return shell.openPath(dir)

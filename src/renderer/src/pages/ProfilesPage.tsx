@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   Clock,
   Shield,
-  Send
+  Send,
+  LayoutGrid,
+  CheckSquare
 } from 'lucide-react'
 import type {
   BrowserProfile,
@@ -48,6 +50,9 @@ export function ProfilesPage({
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [groupFilter, setGroupFilter] = useState<string>('all')
   const [launchingId, setLaunchingId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [batchBusy, setBatchBusy] = useState(false)
+  const [tilingBusy, setTilingBusy] = useState(false)
 
   // Modal states
   const [editorOpen, setEditorOpen] = useState(false)
@@ -98,6 +103,94 @@ export function ProfilesPage({
       notify('info', `环境「${profile.name}」已关闭`)
     } catch (err) {
       notify('error', err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const runningCount = useMemo(
+    () => profiles.filter((p) => p.runtimeStatus && p.runtimeStatus !== 'stopped').length,
+    [profiles]
+  )
+
+  const allFilteredSelected =
+    filteredProfiles.length > 0 && filteredProfiles.every((p) => selectedIds.has(p.id))
+
+  const toggleSelectAllFiltered = (): void => {
+    if (allFilteredSelected) {
+      setSelectedIds(new Set())
+    } else {
+      setSelectedIds(new Set(filteredProfiles.map((p) => p.id)))
+    }
+  }
+
+  const toggleSelectRow = (id: string): void => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const handleBatchOpen = async (): Promise<void> => {
+    const ids = Array.from(selectedIds)
+    if (ids.length === 0) {
+      notify('info', '请先在下方列表左侧勾选要同时打开的环境')
+      return
+    }
+    setBatchBusy(true)
+    try {
+      const res = await window.matrixApi.launchBatchManual(ids)
+      if (res.errors.length > 0) {
+        notify(
+          'error',
+          `已启动 ${res.launched} 个窗口，${res.errors.length} 个失败（首条原因: ${res.errors[0].name} - ${res.errors[0].error}）`
+        )
+      } else {
+        notify(
+          'success',
+          `批量多开完成：成功启动 ${res.launched} 个独立窗口${res.skipped > 0 ? `（${res.skipped} 个已在运行）` : ''}`
+        )
+      }
+      onRefresh()
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : String(err))
+    } finally {
+      setBatchBusy(false)
+    }
+  }
+
+  const handleStopAllOrSelected = async (): Promise<void> => {
+    setBatchBusy(true)
+    try {
+      const selectedRunning = Array.from(selectedIds).filter((id) => {
+        const p = profiles.find((x) => x.id === id)
+        return p?.runtimeStatus && p.runtimeStatus !== 'stopped'
+      })
+      const closedCount = await window.matrixApi.stopBatchProfiles(
+        selectedRunning.length > 0 ? selectedRunning : undefined
+      )
+      notify('info', `已一键安全关闭 ${closedCount} 个运行中的浏览器窗口`)
+      onRefresh()
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : String(err))
+    } finally {
+      setBatchBusy(false)
+    }
+  }
+
+  const handleTileWindows = async (): Promise<void> => {
+    setTilingBusy(true)
+    try {
+      const count = await window.matrixApi.tileWindows()
+      if (count > 0) {
+        notify('success', `已将桌面上 ${count} 个独立浏览器窗口自动按网格平铺排列`)
+      } else {
+        notify('info', '当前未检测到已打开的环境浏览器窗口，请先打开环境窗口')
+      }
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : String(err))
+    } finally {
+      setTilingBusy(false)
     }
   }
 
@@ -213,7 +306,36 @@ export function ProfilesPage({
             每个环境拥有独立的本地数据目录、恒定的硬件指纹种子与专属代理隧道；首次点击「打开」手动登录一次即可永久复用登录态
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            disabled={batchBusy}
+            onClick={() => void handleBatchOpen()}
+            className="px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+          >
+            <CheckSquare className="w-3.5 h-3.5" />
+            {batchBusy ? '批量处理中...' : `批量全开 (${selectedIds.size})`}
+          </button>
+
+          <button
+            disabled={tilingBusy}
+            onClick={() => void handleTileWindows()}
+            className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/80 text-zinc-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-cyan-400" />
+            {tilingBusy ? '排列中...' : '一键排列窗口'}
+          </button>
+
+          {runningCount > 0 && (
+            <button
+              disabled={batchBusy}
+              onClick={() => void handleStopAllOrSelected()}
+              className="px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Square className="w-3 h-3 fill-current" />
+              一键全关 ({runningCount})
+            </button>
+          )}
+
           <button
             onClick={onNavigatePublish}
             className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium flex items-center gap-2 transition cursor-pointer"
@@ -321,7 +443,15 @@ export function ProfilesPage({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-zinc-800 bg-zinc-900/80 text-[11px] uppercase tracking-wider text-zinc-400">
-              <th className="py-3 px-4 w-16">序号</th>
+              <th className="py-3 pl-4 pr-2 w-10">
+                <input
+                  type="checkbox"
+                  checked={allFilteredSelected}
+                  onChange={toggleSelectAllFiltered}
+                  className="rounded accent-indigo-500 cursor-pointer"
+                />
+              </th>
+              <th className="py-3 px-3 w-16">序号</th>
               <th className="py-3 px-4">环境名称 / 账号</th>
               <th className="py-3 px-4">主平台</th>
               <th className="py-3 px-4">代理隧道 & 出口 IP</th>
@@ -333,7 +463,7 @@ export function ProfilesPage({
           <tbody className="divide-y divide-zinc-800/60 text-sm">
             {filteredProfiles.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-16 text-center text-zinc-500 text-xs">
+                <td colSpan={8} className="py-16 text-center text-zinc-500 text-xs">
                   暂无浏览器环境，点击右上角「新建独立环境」创建你的第一个防关联账号窗口
                 </td>
               </tr>
@@ -341,9 +471,23 @@ export function ProfilesPage({
               filteredProfiles.map((p) => {
                 const isRunning = p.runtimeStatus && p.runtimeStatus !== 'stopped'
                 const isLaunching = launchingId === p.id
+                const isSelected = selectedIds.has(p.id)
                 return (
-                  <tr key={p.id} className="hover:bg-zinc-800/30 transition">
-                    <td className="py-3.5 px-4 font-mono text-xs text-zinc-400">
+                  <tr
+                    key={p.id}
+                    className={`transition ${
+                      isSelected ? 'bg-indigo-600/10 hover:bg-indigo-600/15' : 'hover:bg-zinc-800/30'
+                    }`}
+                  >
+                    <td className="py-3.5 pl-4 pr-2">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectRow(p.id)}
+                        className="rounded accent-indigo-500 cursor-pointer"
+                      />
+                    </td>
+                    <td className="py-3.5 px-3 font-mono text-xs text-zinc-400">
                       #{p.serialNumber}
                     </td>
                     <td className="py-3.5 px-4">

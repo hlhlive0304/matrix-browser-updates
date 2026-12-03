@@ -9,7 +9,9 @@ import type {
 import type { LocalDatabase } from '../db'
 import type { KernelManager } from './kernel-manager'
 import type { ProxyBridgeManager } from './proxy-bridge'
+import { join } from 'path'
 import { buildBrowserLaunchArgs } from './fingerprint'
+import { tileProfileBrowserWindows } from './window-tiler'
 
 interface ActiveManualSession {
   mode: 'running_manual'
@@ -290,6 +292,52 @@ export class BrowserLauncher {
     const ids = Array.from(this.sessions.keys())
     await Promise.all(ids.map((id) => this.stopProfile(id)))
     await this.proxyBridge.stopAll()
+  }
+
+  async launchBatchManual(profileIds: string[]): Promise<{
+    launched: number
+    skipped: number
+    errors: Array<{ id: string; name: string; error: string }>
+  }> {
+    let launched = 0
+    let skipped = 0
+    const errors: Array<{ id: string; name: string; error: string }> = []
+
+    for (const id of profileIds) {
+      if (this.sessions.has(id)) {
+        skipped++
+        continue
+      }
+      const prof = this.db.getProfile(id)
+      try {
+        await this.launchManual(id)
+        launched++
+        await new Promise((r) => setTimeout(r, 350))
+      } catch (err) {
+        errors.push({
+          id,
+          name: prof?.name || id.slice(0, 8),
+          error: err instanceof Error ? err.message : String(err)
+        })
+      }
+    }
+
+    return { launched, skipped, errors }
+  }
+
+  async stopBatchProfiles(profileIds?: string[]): Promise<number> {
+    const targets =
+      profileIds && profileIds.length > 0
+        ? profileIds.filter((id) => this.sessions.has(id))
+        : Array.from(this.sessions.keys())
+
+    await Promise.all(targets.map((id) => this.stopProfile(id)))
+    return targets.length
+  }
+
+  async tileRunningWindows(): Promise<number> {
+    const profilesDir = join(this.db.dataDir, 'profiles')
+    return tileProfileBrowserWindows(profilesDir)
   }
 
   /**

@@ -31,6 +31,16 @@ export const matrixApi = {
     ipcRenderer.invoke('profiles:launchManual', profileId),
   stopProfile: (profileId: string): Promise<boolean> =>
     ipcRenderer.invoke('profiles:stop', profileId),
+  launchBatchManual: (
+    profileIds: string[]
+  ): Promise<{
+    launched: number
+    skipped: number
+    errors: Array<{ id: string; name: string; error: string }>
+  }> => ipcRenderer.invoke('profiles:launchBatch', profileIds),
+  stopBatchProfiles: (profileIds?: string[]): Promise<number> =>
+    ipcRenderer.invoke('profiles:stopBatch', profileIds),
+  tileWindows: (): Promise<number> => ipcRenderer.invoke('profiles:tileWindows'),
   openProfileFolder: (profileId: string): Promise<string> =>
     ipcRenderer.invoke('profiles:openFolder', profileId),
   importCookies: (profileId: string, rawJson: string): Promise<number> =>

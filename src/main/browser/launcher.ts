@@ -4,6 +4,7 @@ import type {
   BrowserProfile,
   CookieItem,
   InlineProxy,
+  ProxyCheckResult,
   RuntimeProfileStatus
 } from '@shared/types'
 import type { LocalDatabase } from '../db'
@@ -14,6 +15,8 @@ import { buildBrowserLaunchArgs } from './fingerprint'
 import { tileProfileBrowserWindows } from './window-tiler'
 import { applyCustomIconToProfileWindow, ensureProfileBadgeIcon } from './profile-icon'
 import { customizeProfileBeforeLaunch } from './profile-customizer'
+import { writeStartPage } from './start-page'
+import { existsSync, readdirSync } from 'fs'
 
 interface ActiveManualSession {
   mode: 'running_manual'
@@ -78,6 +81,8 @@ export class BrowserLauncher {
     isFingerprintChromium: boolean
     userDataDir: string
     localProxyPort?: number
+    proxyProtocol?: string
+    ipInfo?: ProxyCheckResult
   }> {
     const profile = this.db.getProfile(profileId)
     if (!profile) {
@@ -92,6 +97,7 @@ export class BrowserLauncher {
 
     const upstream = this.resolveUpstreamProxy(profile)
     let localProxyPort: number | undefined
+    let ipInfo: ProxyCheckResult | undefined
 
     if (upstream) {
       if (settings.defaultCheckIpBeforeLaunch || profile.fingerprint.autoMatchIpLocale) {
@@ -101,6 +107,7 @@ export class BrowserLauncher {
             `代理连通性保护拦截：无法连接代理 ${upstream.host}:${upstream.port}（${check.error || '连接失败'}），已阻止直连启动以防真实 IP 泄漏`
           )
         }
+        ipInfo = check
         this.db.recordProfileLaunchMeta(profile.id, {
           exitIp: check.exitIp,
           country: check.country,
@@ -138,7 +145,9 @@ export class BrowserLauncher {
       exePath: kernel.activeExecutablePath,
       isFingerprintChromium: kernel.activeEngine === 'fingerprint-chromium',
       userDataDir,
-      localProxyPort
+      localProxyPort,
+      proxyProtocol: upstream?.protocol,
+      ipInfo
     }
   }
 
@@ -151,8 +160,15 @@ export class BrowserLauncher {
       throw new Error('该环境窗口已在运行中，请勿重复打开')
     }
 
-    const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } =
-      await this.prepareEnvironment(profileId)
+    const {
+      profile,
+      exePath,
+      isFingerprintChromium,
+      userDataDir,
+      localProxyPort,
+      proxyProtocol,
+      ipInfo
+    } = await this.prepareEnvironment(profileId)
 
     const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber)
     customizeProfileBeforeLaunch(userDataDir, profile)
@@ -169,10 +185,16 @@ export class BrowserLauncher {
         ? profile.fingerprint.startupUrls
         : ['https://www.google.com']
 
-    // On first launch open all configured startup URLs; subsequently open primary platform page
-    const launchUrls = !profile.lastOpenedAt ? urls : [urls[0]]
+    // Environment start page (IP / location / fingerprint info) is opened on EVERY launch
+    const startPageUrl = writeStartPage({ userDataDir, profile, proxyProtocol, ipInfo })
 
-    const proc = spawn(exePath, [...args, ...launchUrls], {
+    // Re-opening an already used environment restores the tabs from last time (--restore-last-session).
+    // Only when there is no saved session yet do we fall back to the configured startup URLs.
+    const hasSavedSession = this.hasSavedSession(userDataDir)
+    const extraUrls = hasSavedSession ? [] : !profile.lastOpenedAt ? urls : [urls[0]]
+    const restoreArgs = hasSavedSession ? ['--restore-last-session'] : []
+
+    const proc = spawn(exePath, [...args, ...restoreArgs, startPageUrl, ...extraUrls], {
       detached: false,
       stdio: 'ignore'
     })
@@ -203,6 +225,16 @@ export class BrowserLauncher {
     proc.once('error', () => {
       void cleanup()
     })
+  }
+
+  private hasSavedSession(userDataDir: string): boolean {
+    try {
+      const dir = join(userDataDir, 'Default', 'Sessions')
+      if (!existsSync(dir)) return false
+      return readdirSync(dir).some((f) => /^(Session|Tabs)_/i.test(f))
+    } catch {
+      return false
+    }
   }
 
   /**
@@ -298,7 +330,7 @@ export class BrowserLauncher {
     if (!active) return
 
     if (active.mode === 'running_manual') {
-      active.proc.kill()
+      await this.closeManualGracefully(active.proc)
     } else {
       try {
         await active.context.close()
@@ -309,6 +341,31 @@ export class BrowserLauncher {
     this.sessions.delete(profileId)
     await this.proxyBridge.stopBridge(profileId)
     this.onStatusChange?.()
+  }
+
+  /**
+   * Ask Chrome to close its windows normally first (so the open tabs are flushed to the session file and can be
+   * restored next time); only force-kill if it has not exited within a few seconds.
+   */
+  private async closeManualGracefully(proc: ChildProcess): Promise<void> {
+    if (proc.exitCode !== null || proc.killed) return
+    const exited = new Promise<void>((resolve) => proc.once('exit', () => resolve()))
+    try {
+      if (process.platform === 'win32' && proc.pid) {
+        spawn('taskkill', ['/PID', String(proc.pid)], { stdio: 'ignore', windowsHide: true })
+      } else {
+        proc.kill('SIGTERM')
+      }
+    } catch {
+      proc.kill()
+    }
+    const timedOut = await Promise.race([
+      exited.then(() => false),
+      new Promise<boolean>((r) => setTimeout(() => r(true), 5000))
+    ])
+    if (timedOut && proc.exitCode === null) {
+      proc.kill()
+    }
   }
 
   async stopAll(): Promise<void> {

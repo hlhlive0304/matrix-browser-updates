@@ -15,6 +15,7 @@ import type { BrowserLauncher } from '../browser/launcher'
 import type { PlatformRegistry } from '../automation/adapters/base'
 import type { TaskRunner } from '../automation/task-runner'
 import type { OnlineUpdater } from '../updater/online-updater'
+import type { DriveManager } from '../drive/drive-manager'
 
 export interface RegisterIpcDeps {
   db: LocalDatabase
@@ -24,6 +25,7 @@ export interface RegisterIpcDeps {
   registry: PlatformRegistry
   taskRunner: TaskRunner
   updater: OnlineUpdater
+  drive: DriveManager
 }
 
 export function broadcastToRenderers(channel: string, payload?: unknown): void {
@@ -35,7 +37,7 @@ export function broadcastToRenderers(channel: string, payload?: unknown): void {
 }
 
 export function registerIpcHandlers(deps: RegisterIpcDeps): void {
-  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater } = deps
+  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater, drive } = deps
 
   // ---- Platforms ----
   ipcMain.handle('platforms:list', () => registry.listDescriptors())
@@ -233,6 +235,25 @@ export function registerIpcHandlers(deps: RegisterIpcDeps): void {
     await updater.applyUpdate(settings.updateManifestUrl)
     return true
   })
+
+  // ---- Google Drive ----
+  ipcMain.handle('drive:getStatus', () => drive.getStatus())
+  ipcMain.handle('drive:saveClient', (_e, clientId: string, clientSecret: string) =>
+    drive.saveClient(clientId, clientSecret)
+  )
+  ipcMain.handle('drive:connect', () => drive.connect())
+  ipcMain.handle('drive:disconnect', () => drive.disconnect())
+  ipcMain.handle('drive:setAutoClean', (_e, on: boolean) => drive.setAutoClean(Boolean(on)))
+  ipcMain.handle('drive:clearCache', () => drive.clearCache())
+  ipcMain.handle(
+    'drive:list',
+    (_e, opts: { folderId: string; kind: 'video' | 'images'; query?: string; pageToken?: string }) =>
+      drive.list(opts)
+  )
+  ipcMain.handle(
+    'drive:download',
+    (_e, items: Array<{ id: string; name: string; size?: number }>) => drive.download(items)
+  )
 
   // ---- Kernel & Settings ----
   ipcMain.handle('settings:get', () => db.getSettings())

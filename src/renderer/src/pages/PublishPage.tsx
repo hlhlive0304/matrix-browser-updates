@@ -9,8 +9,10 @@ import {
   Calendar,
   CheckSquare,
   Square,
-  Link2
+  Link2,
+  Cloud
 } from 'lucide-react'
+import { DrivePicker } from '../components/DrivePicker'
 import type {
   BrowserProfile,
   ContentType,
@@ -37,6 +39,7 @@ export function PublishPage({
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [mediaPaths, setMediaPaths] = useState<string[]>([])
+  const [driveOpen, setDriveOpen] = useState(false)
   const [coverPath, setCoverPath] = useState<string>('')
   const [visibility, setVisibility] = useState<'public' | 'unlisted' | 'private'>('public')
   const [isScheduled, setIsScheduled] = useState(false)
@@ -120,6 +123,16 @@ export function PublishPage({
         if (base) setTitle(base)
       }
     }
+  }
+
+  const handleDrivePicked = (paths: string[], names: string[]): void => {
+    if (paths.length === 0) return
+    setMediaPaths(contentType === 'image_text' ? [...mediaPaths, ...paths] : [paths[0]])
+    if (!title.trim()) {
+      const base = names[0]?.replace(/\.[^.]+$/, '') || ''
+      if (base) setTitle(base)
+    }
+    notify('success', `已从 Google Drive 下载 ${paths.length} 个文件到本地缓存`)
   }
 
   const handlePickCover = async (): Promise<void> => {
@@ -281,6 +294,25 @@ export function PublishPage({
                 点击选择本地{contentType === 'image_text' ? '图片 (.jpg / .png / .webp)' : '视频 (.mp4 / .mov / .webm)'}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setDriveOpen(true)}
+              className="mt-2 w-full px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center justify-center gap-1.5"
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              或从 Google Drive 云盘选择{contentType === 'image_text' ? '图片' : '视频'}
+            </button>
+
+            {driveOpen && (
+              <DrivePicker
+                kind={contentType === 'image_text' ? 'images' : 'video'}
+                multi={contentType === 'image_text'}
+                onClose={() => setDriveOpen(false)}
+                onPicked={handleDrivePicked}
+                notify={notify}
+              />
+            )}
 
             {mediaPaths.length > 0 && (
               <div className="mt-2.5 space-y-1.5">

@@ -7,6 +7,7 @@ import { BrowserLauncher } from './browser/launcher'
 import { createPlatformRegistry } from './automation/adapters'
 import { TaskRunner } from './automation/task-runner'
 import { OnlineUpdater } from './updater/online-updater'
+import { DriveManager } from './drive/drive-manager'
 import { broadcastToRenderers, registerIpcHandlers } from './ipc'
 
 let mainWindow: BrowserWindow | null = null
@@ -62,8 +63,23 @@ app.whenReady().then(() => {
     broadcastToRenderers('event:profilesChanged')
   })
   const registry = createPlatformRegistry()
+  const drive = new DriveManager(dataDir, (p) => {
+    broadcastToRenderers('event:driveProgress', p)
+  })
+  let driveCleanTimer: NodeJS.Timeout | null = null
+  const scheduleDriveCleanup = (): void => {
+    if (driveCleanTimer) clearTimeout(driveCleanTimer)
+    driveCleanTimer = setTimeout(() => {
+      try {
+        drive.cleanupUnused(db.listTasks())
+      } catch {
+        // best effort
+      }
+    }, 5000)
+  }
   const taskRunner = new TaskRunner(db, launcher, registry, () => {
     broadcastToRenderers('event:tasksChanged')
+    scheduleDriveCleanup()
   })
   const updater = new OnlineUpdater(dataDir, (uState) => {
     broadcastToRenderers('event:updaterChanged', uState)
@@ -79,9 +95,11 @@ app.whenReady().then(() => {
     launcher,
     registry,
     taskRunner,
-    updater
+    updater,
+    drive
   })
 
+  scheduleDriveCleanup()
   taskRunner.start()
   createWindow()
 

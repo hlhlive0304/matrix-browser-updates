@@ -232,3 +232,41 @@ export interface CookieItem {
   secure?: boolean
   sameSite?: 'Strict' | 'Lax' | 'None' | string
 }
+
+// ---- Google Drive cloud storage ----
+export interface DriveStatus {
+  /** OAuth client ID & secret have been saved */
+  configured: boolean
+  connected: boolean
+  email?: string
+  displayName?: string
+  /** Clean downloaded Drive files once no pending task needs them */
+  autoCleanCache: boolean
+  cacheBytes: number
+  clientId?: string
+  /** Last auth problem (e.g. refresh token expired) */
+  error?: string
+}
+
+export interface DriveFileItem {
+  id: string
+  name: string
+  mimeType: string
+  isFolder: boolean
+  size?: number
+  modifiedTime?: string
+}
+
+export interface DriveListResult {
+  files: DriveFileItem[]
+  nextPageToken?: string
+}
+
+export interface DriveDownloadProgress {
+  fileId: string
+  name: string
+  received: number
+  total: number
+  done: boolean
+  error?: string
+}

@@ -42,6 +42,20 @@ const matrixApi = {
   getKernelInfo: () => electron.ipcRenderer.invoke("kernel:info"),
   downloadFingerprintChromium: () => electron.ipcRenderer.invoke("kernel:downloadFingerprintChromium"),
   importKernelZip: () => electron.ipcRenderer.invoke("kernel:importZip"),
+  // Google Drive
+  driveGetStatus: () => electron.ipcRenderer.invoke("drive:getStatus"),
+  driveSaveClient: (clientId, clientSecret) => electron.ipcRenderer.invoke("drive:saveClient", clientId, clientSecret),
+  driveConnect: () => electron.ipcRenderer.invoke("drive:connect"),
+  driveDisconnect: () => electron.ipcRenderer.invoke("drive:disconnect"),
+  driveSetAutoClean: (on) => electron.ipcRenderer.invoke("drive:setAutoClean", on),
+  driveClearCache: () => electron.ipcRenderer.invoke("drive:clearCache"),
+  driveList: (opts) => electron.ipcRenderer.invoke("drive:list", opts),
+  driveDownload: (items) => electron.ipcRenderer.invoke("drive:download", items),
+  onDriveProgress: (cb) => {
+    const handler = (_e, p) => cb(p);
+    electron.ipcRenderer.on("event:driveProgress", handler);
+    return () => electron.ipcRenderer.removeListener("event:driveProgress", handler);
+  },
   // Dialogs & Shell
   pickFiles: (opts) => electron.ipcRenderer.invoke("dialog:pickFiles", opts),
   openExternal: (url) => electron.ipcRenderer.invoke("shell:openExternal", url),

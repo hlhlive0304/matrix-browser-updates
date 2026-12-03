@@ -12,6 +12,8 @@ import type { ProxyBridgeManager } from './proxy-bridge'
 import { join } from 'path'
 import { buildBrowserLaunchArgs } from './fingerprint'
 import { tileProfileBrowserWindows } from './window-tiler'
+import { applyCustomIconToProfileWindow, ensureProfileBadgeIcon } from './profile-icon'
+import { customizeProfileBeforeLaunch } from './profile-customizer'
 
 interface ActiveManualSession {
   mode: 'running_manual'
@@ -152,6 +154,9 @@ export class BrowserLauncher {
     const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } =
       await this.prepareEnvironment(profileId)
 
+    const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber)
+    customizeProfileBeforeLaunch(userDataDir, profile)
+
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
       isFingerprintChromium,
@@ -170,6 +175,14 @@ export class BrowserLauncher {
     const proc = spawn(exePath, [...args, ...launchUrls], {
       detached: false,
       stdio: 'ignore'
+    })
+
+    // Asynchronously apply distinct Emerald-Teal numbered taskbar & window icon once window appears
+    void applyCustomIconToProfileWindow({
+      userDataDir,
+      serialNumber: profile.serialNumber,
+      profileName: profile.name,
+      iconPath
     })
 
     this.sessions.set(profileId, { mode: 'running_manual', proc })
@@ -214,6 +227,9 @@ export class BrowserLauncher {
     const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } =
       await this.prepareEnvironment(profileId)
 
+    const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber)
+    customizeProfileBeforeLaunch(userDataDir, profile)
+
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
       isFingerprintChromium,
@@ -231,6 +247,13 @@ export class BrowserLauncher {
       timezoneId: profile.fingerprint.timezone || 'America/New_York',
       args,
       ignoreDefaultArgs: ['--enable-automation']
+    })
+
+    void applyCustomIconToProfileWindow({
+      userDataDir,
+      serialNumber: profile.serialNumber,
+      profileName: profile.name,
+      iconPath
     })
 
     this.sessions.set(profileId, { mode: 'running_automation', context })

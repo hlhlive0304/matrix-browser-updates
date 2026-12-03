@@ -521,7 +521,7 @@ class LocalDatabase {
     };
   }
 }
-const execFileAsync$2 = util.promisify(child_process.execFile);
+const execFileAsync$3 = util.promisify(child_process.execFile);
 const SYSTEM_CHROME_CANDIDATES = [
   process.env["PROGRAMFILES"] ? path.join(process.env["PROGRAMFILES"], "Google", "Chrome", "Application", "chrome.exe") : "",
   process.env["PROGRAMFILES(X86)"] ? path.join(process.env["PROGRAMFILES(X86)"], "Google", "Chrome", "Application", "chrome.exe") : "",
@@ -752,9 +752,9 @@ class KernelManager {
   async extractArchive(zipPath, destDir) {
     fs.mkdirSync(destDir, { recursive: true });
     try {
-      await execFileAsync$2("tar.exe", ["-xf", zipPath, "-C", destDir]);
+      await execFileAsync$3("tar.exe", ["-xf", zipPath, "-C", destDir]);
     } catch {
-      await execFileAsync$2("powershell.exe", [
+      await execFileAsync$3("powershell.exe", [
         "-NoProfile",
         "-Command",
         `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`
@@ -1301,7 +1301,9 @@ function buildBrowserLaunchArgs(opts) {
       args.push(`--accept-lang=${fp.acceptLanguage}`);
     }
   }
-  if (fp.language) {
+  if (fp.uiLanguageMode === "zh") {
+    args.push("--lang=zh-CN");
+  } else if (fp.language) {
     args.push(`--lang=${fp.language}`);
   }
   if (fp.webrtcPolicy === "disabled") {
@@ -1318,7 +1320,7 @@ function buildBrowserLaunchArgs(opts) {
   }
   return args;
 }
-const execFileAsync$1 = util.promisify(child_process.execFile);
+const execFileAsync$2 = util.promisify(child_process.execFile);
 async function tileProfileBrowserWindows(profilesRootDir) {
   if (process.platform !== "win32") {
     return 0;
@@ -1438,13 +1440,681 @@ public class MatrixWinTiler {
 $tiled = [MatrixWinTiler]::TileForPids($pidSet)
 Write-Output "TILED:$tiled"
 `;
-  const { stdout } = await execFileAsync$1(
+  const { stdout } = await execFileAsync$2(
     "powershell.exe",
     ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript],
     { timeout: 15e3 }
   );
   const match = stdout.match(/TILED:(\d+)/);
   return match ? Number(match[1]) : 0;
+}
+const execFileAsync$1 = util.promisify(child_process.execFile);
+const GLYPHS_5X7 = {
+  "#": [
+    "01010",
+    "11111",
+    "01010",
+    "01010",
+    "11111",
+    "01010",
+    "00000"
+  ],
+  "0": [
+    "01110",
+    "10001",
+    "10011",
+    "10101",
+    "11001",
+    "10001",
+    "01110"
+  ],
+  "1": [
+    "00100",
+    "01100",
+    "00100",
+    "00100",
+    "00100",
+    "00100",
+    "01110"
+  ],
+  "2": [
+    "01110",
+    "10001",
+    "00001",
+    "00110",
+    "01000",
+    "10000",
+    "11111"
+  ],
+  "3": [
+    "11110",
+    "00001",
+    "00001",
+    "01110",
+    "00001",
+    "00001",
+    "11110"
+  ],
+  "4": [
+    "00010",
+    "00110",
+    "01010",
+    "10010",
+    "11111",
+    "00010",
+    "00010"
+  ],
+  "5": [
+    "11111",
+    "10000",
+    "11110",
+    "00001",
+    "00001",
+    "10001",
+    "01110"
+  ],
+  "6": [
+    "01110",
+    "10000",
+    "11110",
+    "10001",
+    "10001",
+    "10001",
+    "01110"
+  ],
+  "7": [
+    "11111",
+    "00001",
+    "00010",
+    "00100",
+    "01000",
+    "01000",
+    "01000"
+  ],
+  "8": [
+    "01110",
+    "10001",
+    "10001",
+    "01110",
+    "10001",
+    "10001",
+    "01110"
+  ],
+  "9": [
+    "01110",
+    "10001",
+    "10001",
+    "01111",
+    "00001",
+    "00001",
+    "01110"
+  ]
+};
+function insideRoundedBox(x, y, pad, size, radius) {
+  const x0 = pad;
+  const y0 = pad;
+  const x1 = size - pad - 1;
+  const y1 = size - pad - 1;
+  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+  const cx = Math.max(x0 + radius, Math.min(x, x1 - radius));
+  const cy = Math.max(y0 + radius, Math.min(y, y1 - radius));
+  const dx = x - cx;
+  const dy = y - cy;
+  return dx * dx + dy * dy <= radius * radius;
+}
+function renderBmpIconFrame(size, label) {
+  const xorSize = size * size * 4;
+  const maskRowBytes = Math.ceil(size / 32) * 4;
+  const andSize = maskRowBytes * size;
+  const headerSize = 40;
+  const buf = Buffer.alloc(headerSize + xorSize + andSize, 0);
+  buf.writeUInt32LE(headerSize, 0);
+  buf.writeInt32LE(size, 4);
+  buf.writeInt32LE(size * 2, 8);
+  buf.writeUInt16LE(1, 12);
+  buf.writeUInt16LE(32, 14);
+  buf.writeUInt32LE(0, 16);
+  buf.writeUInt32LE(xorSize + andSize, 20);
+  const chars = label.slice(0, 3).split("");
+  const glyphW = 5;
+  const glyphH = 7;
+  const spacing = 1;
+  const totalUnitsW = chars.length * glyphW + (chars.length - 1) * spacing;
+  const scale = Math.max(1, Math.floor(size * 0.62 / Math.max(totalUnitsW, glyphH)));
+  const textPixelW = totalUnitsW * scale;
+  const textPixelH = glyphH * scale;
+  const startX = Math.floor((size - textPixelW) / 2);
+  const startY = Math.floor((size - textPixelH) / 2);
+  const pad = Math.max(1, Math.round(size * 0.05));
+  const radius = Math.max(3, Math.round(size * 0.24));
+  const isTextPixel = (x, y) => {
+    if (x < startX || x >= startX + textPixelW || y < startY || y >= startY + textPixelH) {
+      return false;
+    }
+    const ux = Math.floor((x - startX) / scale);
+    const uy = Math.floor((y - startY) / scale);
+    const charSlotW = glyphW + spacing;
+    const charIdx = Math.floor(ux / charSlotW);
+    const inCharX = ux % charSlotW;
+    if (inCharX >= glyphW || charIdx >= chars.length) return false;
+    const glyph = GLYPHS_5X7[chars[charIdx]];
+    if (!glyph) return false;
+    return glyph[uy]?.[inCharX] === "1";
+  };
+  for (let y = 0; y < size; y++) {
+    const bmpRow = size - 1 - y;
+    for (let x = 0; x < size; x++) {
+      const pixelOffset = headerSize + (bmpRow * size + x) * 4;
+      if (!insideRoundedBox(x, y, pad, size, radius)) {
+        const maskByteIndex = headerSize + xorSize + bmpRow * maskRowBytes + (x >> 3);
+        buf[maskByteIndex] |= 128 >> (x & 7);
+        continue;
+      }
+      const t = (x + y) / (size * 2);
+      let r = Math.round(16 + (6 - 16) * t);
+      let g = Math.round(185 + (148 - 185) * t);
+      let b = Math.round(129 + (162 - 129) * t);
+      if (y <= pad + 1 || x <= pad + 1) {
+        r = Math.min(255, r + 40);
+        g = Math.min(255, g + 35);
+        b = Math.min(255, b + 35);
+      }
+      if (isTextPixel(x, y)) {
+        r = 255;
+        g = 255;
+        b = 255;
+      } else if (size >= 32 && isTextPixel(x, y - 1)) {
+        r = Math.round(r * 0.55);
+        g = Math.round(g * 0.55);
+        b = Math.round(b * 0.55);
+      }
+      buf[pixelOffset] = b;
+      buf[pixelOffset + 1] = g;
+      buf[pixelOffset + 2] = r;
+      buf[pixelOffset + 3] = 255;
+    }
+  }
+  return buf;
+}
+function ensureProfileBadgeIcon(userDataDir, serialNumber) {
+  fs.mkdirSync(userDataDir, { recursive: true });
+  const label = serialNumber < 10 ? `#${serialNumber}` : String(serialNumber);
+  const iconPath = path.join(userDataDir, `matrix-env-${serialNumber}.ico`);
+  if (!fs.existsSync(iconPath)) {
+    const sizes = [48, 32, 16];
+    const frames = sizes.map((s) => renderBmpIconFrame(s, label));
+    const header = Buffer.alloc(6 + sizes.length * 16);
+    header.writeUInt16LE(0, 0);
+    header.writeUInt16LE(1, 2);
+    header.writeUInt16LE(sizes.length, 4);
+    let dataOffset = header.length;
+    for (let i = 0; i < sizes.length; i++) {
+      const entryOffset = 6 + i * 16;
+      header[entryOffset] = sizes[i];
+      header[entryOffset + 1] = sizes[i];
+      header[entryOffset + 2] = 0;
+      header[entryOffset + 3] = 0;
+      header.writeUInt16LE(1, entryOffset + 4);
+      header.writeUInt16LE(32, entryOffset + 6);
+      header.writeUInt32LE(frames[i].length, entryOffset + 8);
+      header.writeUInt32LE(dataOffset, entryOffset + 12);
+      dataOffset += frames[i].length;
+    }
+    const icoBuffer = Buffer.concat([header, ...frames]);
+    fs.writeFileSync(iconPath, icoBuffer);
+    const defaultDir = path.join(userDataDir, "Default");
+    fs.mkdirSync(defaultDir, { recursive: true });
+    try {
+      fs.writeFileSync(path.join(defaultDir, "Google Profile.ico"), icoBuffer);
+    } catch {
+    }
+  }
+  return iconPath;
+}
+async function applyCustomIconToProfileWindow(opts) {
+  if (process.platform !== "win32") return false;
+  const escapedDir = opts.userDataDir.replace(/'/g, "''");
+  const escapedIcon = opts.iconPath.replace(/'/g, "''");
+  const escapedAppId = `MatrixBrowser.Env.${opts.serialNumber}`.replace(/'/g, "''");
+  const escapedDisplay = `#${opts.serialNumber} ${opts.profileName}`.replace(/'/g, "''");
+  const psScript = `
+$ErrorActionPreference = 'SilentlyContinue'
+$targetDir = '${escapedDir}'
+$iconPath = '${escapedIcon}'
+$appId = '${escapedAppId}'
+$displayName = '${escapedDisplay}'
+
+Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public class MatrixTaskbarIconSetter {
+  public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+  [StructLayout(LayoutKind.Sequential, Pack = 4)]
+  public struct PROPERTYKEY {
+    public Guid fmtid;
+    public uint pid;
+    public PROPERTYKEY(Guid guid, uint id) { fmtid = guid; pid = id; }
+  }
+
+  [StructLayout(LayoutKind.Explicit)]
+  public struct PROPVARIANT {
+    [FieldOffset(0)] public ushort vt;
+    [FieldOffset(8)] public IntPtr pszVal;
+    public static PROPVARIANT FromString(string val) {
+      PROPVARIANT pv = new PROPVARIANT();
+      pv.vt = 31;
+      pv.pszVal = Marshal.StringToCoTaskMemUni(val);
+      return pv;
+    }
+  }
+
+  [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  public interface IPropertyStore {
+    int GetCount(out uint cProps);
+    int GetAt(uint iProp, out PROPERTYKEY pkey);
+    int GetValue([In] ref PROPERTYKEY key, out PROPVARIANT pv);
+    int SetValue([In] ref PROPERTYKEY key, [In] ref PROPVARIANT pv);
+    int Commit();
+  }
+
+  [DllImport("shell32.dll")]
+  public static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore ppv);
+
+  [DllImport("ole32.dll")]
+  public static extern int PropVariantClear(ref PROPVARIANT pvar);
+
+  [DllImport("user32.dll")]
+  public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+  [DllImport("user32.dll")]
+  public static extern bool IsWindowVisible(IntPtr hWnd);
+
+  [DllImport("user32.dll")]
+  public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  public static extern IntPtr LoadImage(IntPtr hInst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
+
+  [DllImport("user32.dll")]
+  public static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+  [DllImport("user32.dll", EntryPoint = "SetClassLongPtrW")]
+  public static extern IntPtr SetClassLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+  public static int ApplyToPids(HashSet<int> pids, string appId, string iconFile, string titleLabel) {
+    IntPtr hIconBig = LoadImage(IntPtr.Zero, iconFile, 1, 48, 48, 0x0010);
+    IntPtr hIconSmall = LoadImage(IntPtr.Zero, iconFile, 1, 16, 16, 0x0010);
+    int count = 0;
+
+    EnumWindows((hWnd, lParam) => {
+      if (!IsWindowVisible(hWnd)) return true;
+      uint pid = 0;
+      GetWindowThreadProcessId(hWnd, out pid);
+      if (!pids.Contains((int)pid)) return true;
+
+      StringBuilder cls = new StringBuilder(128);
+      GetClassName(hWnd, cls, cls.Capacity);
+      if (!cls.ToString().StartsWith("Chrome_WidgetWin_")) return true;
+
+      StringBuilder title = new StringBuilder(256);
+      GetWindowText(hWnd, title, title.Capacity);
+      if (string.IsNullOrWhiteSpace(title.ToString())) return true;
+
+      Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
+      IPropertyStore store;
+      if (SHGetPropertyStoreForWindow(hWnd, ref iid, out store) == 0 && store != null) {
+        Guid g = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3");
+        PROPERTYKEY pkIcon = new PROPERTYKEY(g, 3);
+        PROPERTYKEY pkName = new PROPERTYKEY(g, 4);
+        PROPERTYKEY pkId = new PROPERTYKEY(g, 5);
+
+        PROPVARIANT vIcon = PROPVARIANT.FromString(iconFile + ",0");
+        PROPVARIANT vName = PROPVARIANT.FromString(titleLabel);
+        PROPVARIANT vId = PROPVARIANT.FromString(appId);
+
+        store.SetValue(ref pkIcon, ref vIcon);
+        store.SetValue(ref pkName, ref vName);
+        store.SetValue(ref pkId, ref vId);
+        store.Commit();
+
+        PropVariantClear(ref vIcon);
+        PropVariantClear(ref vName);
+        PropVariantClear(ref vId);
+      }
+
+      if (hIconBig != IntPtr.Zero) {
+        SendMessage(hWnd, 0x0080, (IntPtr)1, hIconBig);
+        SetClassLongPtr64(hWnd, -14, hIconBig);
+      }
+      if (hIconSmall != IntPtr.Zero) {
+        SendMessage(hWnd, 0x0080, (IntPtr)0, hIconSmall);
+        SetClassLongPtr64(hWnd, -34, hIconSmall);
+      }
+      count++;
+      return true;
+    }, IntPtr.Zero);
+
+    return count;
+  }
+}
+"@
+
+# Poll up to 8 times (~5s total) to catch newly spawned browser window as soon as it becomes visible
+for ($attempt = 0; $attempt -lt 8; $attempt++) {
+  $procs = Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe'" | Where-Object {
+    $_.CommandLine -and $_.CommandLine.IndexOf($targetDir, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+  }
+  if ($procs) {
+    $set = New-Object 'System.Collections.Generic.HashSet[int]'
+    foreach ($p in $procs) { [void]$set.Add([int]$p.ProcessId) }
+    $applied = [MatrixTaskbarIconSetter]::ApplyToPids($set, $appId, $iconPath, $displayName)
+    if ($applied -gt 0) {
+      Write-Output "ICON_APPLIED:$applied"
+      exit 0
+    }
+  }
+  Start-Sleep -Milliseconds 650
+}
+Write-Output "ICON_APPLIED:0"
+`;
+  try {
+    const { stdout } = await execFileAsync$1(
+      "powershell.exe",
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript],
+      { timeout: 15e3 }
+    );
+    return /ICON_APPLIED:[1-9]/.test(stdout);
+  } catch {
+    return false;
+  }
+}
+function buildChineseTranslatorBookmarklet() {
+  const dictEntries = [
+    // TikTok Studio Navigation & Dashboard (matching user's exact screenshot!)
+    ["TikTok Studio", "TikTok 创作者中心"],
+    ["Upload", "上传作品"],
+    ["MANAGE", "内容管理"],
+    ["Home", "首页概览"],
+    ["Posts", "作品列表"],
+    ["Analytics", "数据分析"],
+    ["Comments", "评论管理"],
+    ["TOOLS", "创作工具"],
+    ["Inspiration", "创作灵感"],
+    ["Monetization", "创作者变现"],
+    ["Creator Academy", "创作者学院"],
+    ["Royalty-free sounds", "免版税音乐库"],
+    ["OTHERS", "其他"],
+    ["Feedback", "意见反馈"],
+    ["Back to TikTok", "返回 TikTok 主站"],
+    ["Key metrics", "核心数据指标"],
+    ["Last 7 days", "最近 7 天"],
+    ["Last 28 days", "最近 28 天"],
+    ["Last 60 days", "最近 60 天"],
+    ["Video views", "视频播放量"],
+    ["Profile views", "主页访问量"],
+    ["Likes", "点赞数"],
+    ["Shares", "分享数"],
+    ["Followers", "粉丝数"],
+    ["Following", "关注数"],
+    ["Est. rewards", "预估收益"],
+    ["Recent posts", "近期发布作品"],
+    ["No posts yet", "暂无已发布作品"],
+    ["Latest comments", "最新评论"],
+    ["No comments yet", "暂无评论"],
+    ["Knowledge for you", "创作干货推荐"],
+    ["Trending", "热门趋势"],
+    ["Recommended", "为你推荐"],
+    // TikTok Upload Page
+    ["Select video to upload", "选择要上传的视频"],
+    ["Select video", "选择视频文件"],
+    ["Or drag and drop a file", "或将视频/图片文件拖放到此处"],
+    ["Select files", "选择本地文件"],
+    ["Description", "作品文案描述"],
+    ["Hashtags", "话题标签"],
+    ["Mention", "提及用户"],
+    ["Cover", "视频封面"],
+    ["Edit cover", "编辑封面"],
+    ["Who can watch this video", "谁可以看此视频"],
+    ["Everyone", "所有人公开可见"],
+    ["Friends", "仅互关好友"],
+    ["Only you", "仅自己私密可见"],
+    ["When to post", "发布时间设置"],
+    ["Now", "立即发布"],
+    ["Schedule", "定时发布"],
+    ["Post", "立即发布"],
+    ["Discard", "放弃编辑"],
+    ["Save draft", "保存草稿"],
+    ["Run a copyright check", "开启版权音乐检测"],
+    ["Show more", "展开更多设置"],
+    ["Show less", "收起设置"],
+    ["Allow users to", "允许观众进行以下互动"],
+    ["Comment", "评论"],
+    ["Duet", "合拍 (Duet)"],
+    ["Stitch", "拼接 (Stitch)"],
+    ["Replace", "更换文件"],
+    // YouTube & YouTube Studio
+    ["YouTube Studio", "YouTube 工作室"],
+    ["Dashboard", "控制面板"],
+    ["Content", "内容管理"],
+    ["Playlists", "播放列表"],
+    ["Subtitles", "字幕管理"],
+    ["Copyright", "版权检测"],
+    ["Earn", "创收变现"],
+    ["Customization", "频道定制"],
+    ["Audio library", "音频曲库"],
+    ["Settings", "设置"],
+    ["Send feedback", "发送反馈"],
+    ["Create", "创建"],
+    ["Upload videos", "上传视频"],
+    ["Go live", "开始直播"],
+    ["Create post", "发布社区帖子"],
+    ["Details", "详细信息"],
+    ["Video elements", "视频元素"],
+    ["Checks", "版权与合规定检"],
+    ["Visibility", "公开范围"],
+    ["Title (required)", "标题（必填）"],
+    ["Thumbnail", "视频缩略图封面"],
+    ["Upload file", "上传文件"],
+    ["Audience", "受众设置"],
+    ["Yes, it's made for kids", "是，内容面向儿童"],
+    ["No, it's not made for kids", "否，内容不是面向儿童的"],
+    ["Next", "下一步"],
+    ["Back", "上一步"],
+    ["Save", "保存并发布"],
+    ["Publish", "立即发布"],
+    ["Public", "公开"],
+    ["Unlisted", "不公开列出"],
+    ["Private", "私享（仅自己可见）"],
+    ["Channel analytics", "频道数据分析"],
+    ["Current subscribers", "当前订阅者人数"],
+    ["Summary", "数据摘要"],
+    ["Views", "观看次数"],
+    ["Watch time (hours)", "观看时长（小时）"],
+    ["Subscribers", "订阅者"],
+    // Facebook & Reels
+    ["Create reel", "创建 Reels 短视频"],
+    ["Create post", "创建帖子"],
+    ["Photo/video", "照片 / 视频"],
+    ["Live video", "直播视频"],
+    ["Professional dashboard", "专业控制面板"],
+    ["Ad Center", "广告中心"],
+    ["Meta Business Suite", "Meta 商务管理套件"],
+    ["Switch Now", "立即切换主页身份"],
+    ["Notifications", "通知"],
+    ["Messages", "消息"],
+    ["Saved", "收藏夹"],
+    // General Common Web Controls
+    ["Sign in", "登录"],
+    ["Log in", "登录"],
+    ["Log out", "退出登录"],
+    ["Sign out", "退出登录"],
+    ["Search", "搜索"],
+    ["Cancel", "取消"],
+    ["Confirm", "确认"],
+    ["Delete", "删除"],
+    ["Edit", "编辑"],
+    ["Close", "关闭"],
+    ["Done", "完成"],
+    ["Loading...", "正在加载..."],
+    ["New Tab", "新标签页"]
+  ];
+  const dictJson = JSON.stringify(Object.fromEntries(dictEntries));
+  const jsCode = `(function(){
+    var D=${dictJson};
+    var lowerMap={};
+    Object.keys(D).forEach(function(k){lowerMap[k.toLowerCase()]=D[k];});
+    if(window.__matrixZhActive){
+      window.__matrixZhActive=false;
+      if(window.__matrixZhObs){window.__matrixZhObs.disconnect();window.__matrixZhObs=null;}
+      document.querySelectorAll('[data-mx-orig]').forEach(function(el){
+        if(el.childNodes.length===1&&el.childNodes[0].nodeType===3){
+          el.childNodes[0].nodeValue=el.getAttribute('data-mx-orig');
+        }
+        el.removeAttribute('data-mx-orig');
+      });
+      var b=document.getElementById('__mx_zh_badge');
+      if(b)b.remove();
+      return;
+    }
+    function isEditable(el){
+      while(el){
+        if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.isContentEditable)return true;
+        el=el.parentElement;
+      }
+      return false;
+    }
+    function translateRoot(root){
+      var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+      var n;
+      while((n=walker.nextNode())){
+        var p=n.parentElement;
+        if(!p||isEditable(p))continue;
+        var raw=n.nodeValue||'';
+        var trimmed=raw.trim();
+        if(!trimmed||trimmed.length>80)continue;
+        var hit=D[trimmed]||lowerMap[trimmed.toLowerCase()];
+        if(!hit){
+          var m1=trimmed.match(/^Last\\s+(\\d+)\\s+days$/i);
+          if(m1)hit='最近 '+m1[1]+' 天';
+        }
+        if(hit&&trimmed!==hit){
+          if(!p.hasAttribute('data-mx-orig'))p.setAttribute('data-mx-orig',raw);
+          n.nodeValue=raw.replace(trimmed,hit);
+        }
+      }
+    }
+    window.__matrixZhActive=true;
+    translateRoot(document.body);
+    window.__matrixZhObs=new MutationObserver(function(){
+      if(window.__matrixZhActive)translateRoot(document.body);
+    });
+    window.__matrixZhObs.observe(document.body,{childList:true,subtree:true});
+    var badge=document.createElement('div');
+    badge.id='__mx_zh_badge';
+    badge.textContent='已转中文 · 点击还原英文';
+    badge.style.cssText='position:fixed;right:18px;bottom:18px;z-index:2147483647;background:#059669;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;';
+    badge.onclick=function(){
+      window.__matrixZhActive=false;
+      if(window.__matrixZhObs){window.__matrixZhObs.disconnect();window.__matrixZhObs=null;}
+      document.querySelectorAll('[data-mx-orig]').forEach(function(el){
+        if(el.childNodes.length===1&&el.childNodes[0].nodeType===3){
+          el.childNodes[0].nodeValue=el.getAttribute('data-mx-orig');
+        }
+        el.removeAttribute('data-mx-orig');
+      });
+      badge.remove();
+    };
+    document.body.appendChild(badge);
+  })();`;
+  return `javascript:${encodeURIComponent(jsCode)}`;
+}
+function customizeProfileBeforeLaunch(userDataDir, profile) {
+  const defaultDir = path.join(userDataDir, "Default");
+  fs.mkdirSync(defaultDir, { recursive: true });
+  const prefPath = path.join(defaultDir, "Preferences");
+  let prefs = {};
+  if (fs.existsSync(prefPath)) {
+    try {
+      prefs = JSON.parse(fs.readFileSync(prefPath, "utf8"));
+    } catch {
+      prefs = {};
+    }
+  }
+  const bookmarkBar = prefs.bookmark_bar || {};
+  bookmarkBar.show_on_all_tabs = true;
+  prefs.bookmark_bar = bookmarkBar;
+  const translateObj = prefs.translate || {};
+  translateObj.enabled = true;
+  prefs.translate = translateObj;
+  prefs.translate_recent_target = "zh-CN";
+  prefs.translate_blocked_languages = [];
+  const autogenTheme = prefs.autogenerated_theme || {};
+  if (autogenTheme.color === void 0) {
+    autogenTheme.color = -15953784;
+    prefs.autogenerated_theme = autogenTheme;
+  }
+  const profileInfo = prefs.profile || {};
+  profileInfo.name = `#${profile.serialNumber} ${profile.name}`;
+  prefs.profile = profileInfo;
+  try {
+    fs.writeFileSync(prefPath, JSON.stringify(prefs), "utf8");
+  } catch {
+  }
+  const bookmarksPath = path.join(defaultDir, "Bookmarks");
+  let bmDoc = {
+    roots: {
+      bookmark_bar: { children: [], id: "1", name: "书签栏", type: "folder" },
+      other: { children: [], id: "2", name: "其他书签", type: "folder" },
+      synced: { children: [], id: "3", name: "移动设备书签", type: "folder" }
+    },
+    version: 1
+  };
+  if (fs.existsSync(bookmarksPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(bookmarksPath, "utf8"));
+      if (parsed && parsed.roots && parsed.roots.bookmark_bar) {
+        bmDoc = parsed;
+      }
+    } catch {
+    }
+  }
+  const bar = bmDoc.roots.bookmark_bar;
+  const existingChildren = Array.isArray(bar.children) ? bar.children : [];
+  const userBookmarks = existingChildren.filter(
+    (item) => !String(item.name || "").startsWith("🇨🇳") && !String(item.name || "").startsWith("🛡️")
+  );
+  const zhBookmarkletUrl = buildChineseTranslatorBookmarklet();
+  const helperItems = [
+    {
+      date_added: "13370000000000000",
+      id: "900001",
+      name: "🇨🇳 点击转中文 / 还原",
+      type: "url",
+      url: zhBookmarkletUrl
+    },
+    {
+      date_added: "13370000000000001",
+      id: "900002",
+      name: `🛡️ 环境 #${profile.serialNumber} · ${profile.name} (查IP)`,
+      type: "url",
+      url: "https://ipwho.is/"
+    }
+  ];
+  bar.children = [...helperItems, ...userBookmarks];
+  try {
+    fs.writeFileSync(bookmarksPath, JSON.stringify(bmDoc, null, 2), "utf8");
+  } catch {
+  }
 }
 class BrowserLauncher {
   constructor(db, kernelManager, proxyBridge, onStatusChange) {
@@ -1550,6 +2220,8 @@ class BrowserLauncher {
       throw new Error("该环境窗口已在运行中，请勿重复打开");
     }
     const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } = await this.prepareEnvironment(profileId);
+    const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber);
+    customizeProfileBeforeLaunch(userDataDir, profile);
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
       isFingerprintChromium,
@@ -1561,6 +2233,12 @@ class BrowserLauncher {
     const proc = child_process.spawn(exePath, [...args, ...launchUrls], {
       detached: false,
       stdio: "ignore"
+    });
+    void applyCustomIconToProfileWindow({
+      userDataDir,
+      serialNumber: profile.serialNumber,
+      profileName: profile.name,
+      iconPath
     });
     this.sessions.set(profileId, { mode: "running_manual", proc });
     this.onStatusChange?.();
@@ -1594,6 +2272,8 @@ class BrowserLauncher {
       throw new Error("该环境正在执行另一个自动化任务");
     }
     const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } = await this.prepareEnvironment(profileId);
+    const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber);
+    customizeProfileBeforeLaunch(userDataDir, profile);
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
       isFingerprintChromium,
@@ -1611,6 +2291,12 @@ class BrowserLauncher {
       timezoneId: profile.fingerprint.timezone || "America/New_York",
       args,
       ignoreDefaultArgs: ["--enable-automation"]
+    });
+    void applyCustomIconToProfileWindow({
+      userDataDir,
+      serialNumber: profile.serialNumber,
+      profileName: profile.name,
+      iconPath
     });
     this.sessions.set(profileId, { mode: "running_automation", context });
     this.onStatusChange?.();

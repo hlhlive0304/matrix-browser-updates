@@ -55,8 +55,10 @@ export function buildBrowserLaunchArgs(opts: BuildLaunchArgsOptions): string[] {
     }
   }
 
-  // Standard language flag
-  if (fp.language) {
+  // Browser UI language: allow one-click Chinese UI override while keeping Accept-Language aligned to IP
+  if (fp.uiLanguageMode === 'zh') {
+    args.push('--lang=zh-CN')
+  } else if (fp.language) {
     args.push(`--lang=${fp.language}`)
   }
 

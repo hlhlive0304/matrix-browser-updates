@@ -56,6 +56,8 @@ export interface FingerprintConfig {
   timezone: string
   language: string
   acceptLanguage: string
+  /** Browser UI display language override: 'ip' follows proxy country; 'zh' forces Simplified Chinese UI & translator */
+  uiLanguageMode?: 'ip' | 'zh'
   webrtcPolicy: 'proxy_only' | 'disabled'
   gpuVendor?: string
   gpuRenderer?: string

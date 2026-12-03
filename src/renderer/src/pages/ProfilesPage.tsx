@@ -14,7 +14,8 @@ import {
   Shield,
   Send,
   LayoutGrid,
-  CheckSquare
+  CheckSquare,
+  Languages
 } from 'lucide-react'
 import type {
   BrowserProfile,
@@ -101,6 +102,33 @@ export function ProfilesPage({
     try {
       await window.matrixApi.stopProfile(profile.id)
       notify('info', `环境「${profile.name}」已关闭`)
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const handleToggleChineseMode = async (profile: BrowserProfile): Promise<void> => {
+    const nextMode = profile.fingerprint.uiLanguageMode === 'zh' ? 'ip' : 'zh'
+    try {
+      await window.matrixApi.updateProfile({
+        id: profile.id,
+        fingerprint: {
+          ...profile.fingerprint,
+          uiLanguageMode: nextMode
+        }
+      })
+      const isOpen = profile.runtimeStatus && profile.runtimeStatus !== 'stopped'
+      if (nextMode === 'zh') {
+        notify(
+          'success',
+          isOpen
+            ? `已开启「${profile.name}」中文模式！关闭重开该窗口即可变中文菜单（网页内也可直接点左上角书签栏『🇨🇳 点击转中文』）`
+            : `已将「${profile.name}」切换为中文界面模式，打开后菜单为中文且书签栏自带『🇨🇳 点击转中文』按钮`
+        )
+      } else {
+        notify('info', `已将「${profile.name}」恢复为原版跟随 IP 英文界面`)
+      }
+      onRefresh()
     } catch (err) {
       notify('error', err instanceof Error ? err.message : String(err))
     }
@@ -487,8 +515,10 @@ export function ProfilesPage({
                         className="rounded accent-indigo-500 cursor-pointer"
                       />
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-xs text-zinc-400">
-                      #{p.serialNumber}
+                    <td className="py-3.5 px-3">
+                      <span className="inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-mono text-xs font-bold shadow-xs">
+                        #{p.serialNumber}
+                      </span>
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-medium text-zinc-100 text-sm flex items-center gap-2">
@@ -541,6 +571,19 @@ export function ProfilesPage({
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          title="一键切换中文浏览器界面 / 恢复原版英文"
+                          onClick={() => void handleToggleChineseMode(p)}
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 border transition cursor-pointer ${
+                            p.fingerprint.uiLanguageMode === 'zh'
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                              : 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border-zinc-700/80'
+                          }`}
+                        >
+                          <Languages className="w-3.5 h-3.5" />
+                          {p.fingerprint.uiLanguageMode === 'zh' ? '已转中文' : '转中文'}
+                        </button>
+
                         {isRunning ? (
                           <button
                             onClick={() => void handleStop(p)}

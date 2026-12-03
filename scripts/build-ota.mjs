@@ -6,7 +6,9 @@ import { join } from 'path'
 const root = process.cwd()
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const version = pkg.version
-const baseUrl = process.env.OTA_BASE_URL || 'https://your-update-server.example.com/releases'
+const baseUrl =
+  process.env.OTA_BASE_URL ||
+  'https://github.com/hlhlive0304/matrix-browser-updates/releases/latest/download'
 
 const releaseDir = join(root, 'release-ota')
 mkdirSync(releaseDir, { recursive: true })

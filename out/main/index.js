@@ -153,7 +153,7 @@ class LocalDatabase {
       defaultCheckIpBeforeLaunch: true,
       keepBrowserOpenOnFail: true,
       autoCheckUpdate: true,
-      updateManifestUrl: "",
+      updateManifestUrl: "hlhlive0304/matrix-browser-updates",
       dataDir: this.dataDir
     };
     const stmt = this.db.prepare("SELECT value FROM settings WHERE key = ?");

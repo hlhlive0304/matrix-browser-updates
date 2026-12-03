@@ -3003,14 +3003,20 @@ class FacebookAdapter {
     extraAccountFields: [
       {
         key: "fbPageUrl",
-        label: "Facebook 公共主页链接 (选填，留空则默认发个人号)",
-        placeholder: "https://www.facebook.com/yourpage",
-        description: "若填写公共主页地址，发布时将自动前往该主页并尝试切换为主页身份发布"
+        label: "Facebook 公共主页链接 (短剧教程推荐创建公共主页挂链，留空则发个人号)",
+        placeholder: "https://www.facebook.com/profile.php?id=... 或主页链接",
+        description: "填入后发布时将自动打开该公共主页并切换为主页身份发帖挂推广链接"
+      },
+      {
+        key: "fbShortVideoChannel",
+        label: "短视频发布通道 (留空默认按短剧教程走「照片/视频」发帖挂蓝链；填 reels 则走 Reels)",
+        placeholder: "默认留空即可 (教程推荐发帖挂链模式)",
+        description: "主页「照片/视频」发帖模式支持视频说明里的短剧推广链接直接蓝字点击跳转"
       }
     ]
   };
   async publish(ctx) {
-    const { task } = ctx;
+    const { task, profile } = ctx;
     if (!task.mediaPaths || task.mediaPaths.length === 0) {
       throw new Error("未选择要上传的 Facebook 媒体文件");
     }
@@ -3020,10 +3026,11 @@ class FacebookAdapter {
       }
     }
     await this.ensureLoggedInAndSwitchIdentity(ctx);
-    if (task.contentType === "short_video") {
+    const channelPref = (profile.platformExtra?.fbShortVideoChannel || "").trim().toLowerCase();
+    if (task.contentType === "short_video" && channelPref === "reels") {
       return this.publishReels(ctx);
     }
-    return this.publishFeedPostOrLongVideo(ctx);
+    return this.publishFeedPostOrVideo(ctx);
   }
   async ensureLoggedInAndSwitchIdentity(ctx) {
     const { page, profile, log, waitForUserIntervention } = ctx;
@@ -3050,20 +3057,155 @@ class FacebookAdapter {
       const switchBtn = await findFirstVisible(
         page,
         [
+          '[aria-label="立即切换"]',
+          '[aria-label="切换"]',
           '[aria-label="Switch Now"]',
           '[aria-label="Switch"]',
-          '[aria-label="立即切换"]',
-          '[role="button"]:has-text("Switch Now")',
-          '[role="button"]:has-text("立即切换")'
+          '[role="button"]:has-text("立即切换")',
+          '[role="button"]:has-text("Switch Now")'
         ],
-        3500
+        4e3
       );
       if (switchBtn) {
-        log("info", "检测到 Facebook 公共主页身份切换提示，正在切换为主页身份...");
+        log("info", "检测到公共主页身份切换按钮，正在切换为公共主页身份...");
         await humanClick(page, switchBtn);
-        await humanSleep(3e3, 4500);
+        await humanSleep(3200, 4800);
       }
     }
+  }
+  /**
+   * Standard Short-Drama Promotion Workflow (Feishu SOP Chapter 6):
+   * 1. Click "照片/视频" (Photo/video) on Home or Public Page
+   * 2. Paste promo copywriting + clickable short-drama link / code into "分享你的新鲜事吧！"
+   * 3. Upload edited short-drama video (<3 mins recommended) or images
+   * 4. Wait for upload ready and click "发帖" / "发布" / "Post"
+   */
+  async publishFeedPostOrVideo(ctx) {
+    const { page, profile, task, log, waitForUserIntervention } = ctx;
+    const pageUrl = profile.platformExtra?.fbPageUrl?.trim();
+    if (pageUrl && !page.url().includes(pageUrl.replace(/^https?:\/\/(www\.)?facebook\.com/i, ""))) {
+      await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45e3 });
+      await humanSleep(2500, 3800);
+    }
+    const isVideo = task.contentType === "short_video" || task.contentType === "long_video";
+    log(
+      "info",
+      `正在按短剧推广标准流程打开发帖框 (${isVideo ? "视频帖挂推广链接模式" : "图文动态模式"})...`
+    );
+    const composerTrigger = await findFirstVisible(
+      page,
+      [
+        '[role="button"]:has-text("照片/视频")',
+        '[role="button"]:has-text("Photo/video")',
+        '[role="button"]:has-text("相片／影片")',
+        '[role="button"]:has-text("分享你的新鲜事")',
+        '[role="button"]:has-text("在想些什么")',
+        `[role="button"]:has-text("What's on your mind")`,
+        '[aria-label="发帖"]',
+        '[aria-label="Create a post"]'
+      ],
+      14e3
+    );
+    if (composerTrigger) {
+      await humanClick(page, composerTrigger);
+      await humanSleep(1800, 3e3);
+    } else {
+      await waitForUserIntervention(
+        "未自动定位到主页顶部的「照片/视频」按钮（若在公共主页请确认已切换为主页身份），请在窗口手动点开「创建帖子」弹窗后点击「继续执行」。"
+      );
+    }
+    const fullText = formatCaptionWithTags(
+      [task.title.trim(), task.description.trim()].filter(Boolean).join("\n"),
+      task.tags
+    );
+    const textBox = await findFirstVisible(
+      page,
+      [
+        '[role="dialog"] [contenteditable="true"][role="textbox"]',
+        '[contenteditable="true"][role="textbox"]'
+      ],
+      1e4
+    );
+    if (textBox && fullText) {
+      log("info", "正在拟人化输入短剧推广文案与下载链接/口令...");
+      await humanType(page, textBox, fullText, { clearExisting: false });
+      await humanSleep(1e3, 1800);
+    }
+    let dialogFileInput = page.locator('[role="dialog"] input[type="file"]').first();
+    if (await dialogFileInput.count() === 0) {
+      const addMediaBtn = await findFirstVisible(
+        page,
+        [
+          '[role="dialog"] [aria-label*="照片/视频"]',
+          '[role="dialog"] [aria-label*="添加照片/视频"]',
+          '[role="dialog"] [aria-label*="Photo/video"]',
+          '[role="dialog"] [role="button"]:has-text("添加照片/视频")',
+          '[role="dialog"] [role="button"]:has-text("Add photos/videos")'
+        ],
+        5e3
+      );
+      if (addMediaBtn) {
+        await humanClick(page, addMediaBtn);
+        await humanSleep(900, 1500);
+      }
+      dialogFileInput = page.locator('[role="dialog"] input[type="file"], input[type="file"]').first();
+    }
+    if (await dialogFileInput.count() === 0) {
+      await waitForUserIntervention(
+        "请在「创建帖子」弹窗内点击一下绿色的「照片/视频」图标展开上传区域，随后点击客户端「继续执行」。"
+      );
+      dialogFileInput = page.locator('input[type="file"]').first();
+    }
+    if (isVideo) {
+      log("info", `正在上传短剧推广视频文件: ${task.mediaPaths[0]}`);
+      await dialogFileInput.setInputFiles(task.mediaPaths[0]);
+    } else {
+      log("info", `正在上传 ${task.mediaPaths.length} 张图片...`);
+      await dialogFileInput.setInputFiles(task.mediaPaths);
+    }
+    await humanSleep(3e3, 5e3);
+    log("info", "等待视频加载就绪并点击底部「发帖」按钮...");
+    const postSelectors = [
+      '[role="dialog"] [aria-label="发帖"]:not([aria-disabled="true"])',
+      '[role="dialog"] [aria-label="发布"]:not([aria-disabled="true"])',
+      '[role="dialog"] [aria-label="Post"]:not([aria-disabled="true"])',
+      '[role="dialog"] [aria-label="下一步"]:not([aria-disabled="true"])',
+      '[role="dialog"] [aria-label="Next"]:not([aria-disabled="true"])',
+      '[role="dialog"] [role="button"]:has-text("发帖"):not([aria-disabled="true"])'
+    ];
+    let submitBtn = null;
+    const deadline = Date.now() + 15 * 60 * 1e3;
+    while (Date.now() < deadline) {
+      submitBtn = await findFirstVisible(page, postSelectors, 3e3);
+      if (submitBtn) break;
+      await humanSleep(2e3, 3500);
+    }
+    if (!submitBtn) {
+      await waitForUserIntervention(
+        "短剧视频与推广链接已填入，请在弹窗内确认视频上传完毕并点击底部「发帖」，随后点击客户端「继续执行」。"
+      );
+      return {};
+    }
+    await humanClick(page, submitBtn);
+    log("info", "已点击「发帖」，检查是否有二次发布确认步...");
+    await humanSleep(2800, 4200);
+    const secondSubmitBtn = await findFirstVisible(
+      page,
+      [
+        '[role="dialog"] [aria-label="发帖"]:not([aria-disabled="true"])',
+        '[role="dialog"] [aria-label="发布"]:not([aria-disabled="true"])',
+        '[role="dialog"] [aria-label="Post"]:not([aria-disabled="true"])'
+      ],
+      4500
+    );
+    if (secondSubmitBtn) {
+      await humanClick(page, secondSubmitBtn);
+      await humanSleep(5e3, 7500);
+    } else {
+      await humanSleep(4500, 6500);
+    }
+    log("success", "Facebook 短剧视频帖（含推广链接/口令）发布完成！");
+    return {};
   }
   async publishReels(ctx) {
     const { page, task, log, waitForUserIntervention } = ctx;
@@ -3081,16 +3223,15 @@ class FacebookAdapter {
       );
     }
     await page.locator('input[type="file"]').first().setInputFiles(videoPath);
-    log("info", "Reels 视频已挂载，等待视频预览加载...");
     await humanSleep(3500, 5500);
     for (let step = 1; step <= 2; step++) {
       const nextBtn = await findFirstVisible(
         page,
         [
-          '[aria-label="Next"]',
           '[aria-label="下一步"]',
-          '[role="button"]:has-text("Next")',
-          '[role="button"]:has-text("下一步")'
+          '[aria-label="Next"]',
+          '[role="button"]:has-text("下一步")',
+          '[role="button"]:has-text("Next")'
         ],
         12e3
       );
@@ -3105,153 +3246,33 @@ class FacebookAdapter {
     );
     const descEditor = await findFirstVisible(
       page,
-      [
-        '[contenteditable="true"][role="textbox"]',
-        'div[aria-placeholder*="Describe your reel"]',
-        'div[aria-placeholder*="描述"]'
-      ],
+      ['[contenteditable="true"][role="textbox"]'],
       1e4
     );
     if (descEditor && captionText) {
-      log("info", "正在拟人化输入 Facebook Reels 描述与话题标签...");
       await humanType(page, descEditor, captionText.slice(0, 2200), { clearExisting: false });
       await humanSleep(1e3, 1800);
     }
     const publishBtn = await findFirstVisible(
       page,
       [
-        '[aria-label="Publish"]',
         '[aria-label="发布"]',
-        '[role="button"]:has-text("Publish")',
-        '[role="button"]:has-text("发布")'
+        '[aria-label="发帖"]',
+        '[aria-label="Publish"]',
+        '[role="button"]:has-text("发布")',
+        '[role="button"]:has-text("Publish")'
       ],
       15e3
     );
     if (publishBtn) {
       await humanClick(page, publishBtn);
-      log("info", "已点击 Publish 发布按钮，等待 Reels 提交完成...");
       await humanSleep(5e3, 7500);
       log("success", "Facebook Reels 短视频发布完成");
     } else {
       await waitForUserIntervention(
-        "Reels 视频与文案已准备就绪，请在窗口中点击「发布 (Publish)」按钮，完成后点击客户端「继续执行」。"
+        "Reels 视频与文案已准备就绪，请在窗口中点击「发布」，完成后点击客户端「继续执行」。"
       );
     }
-    return {};
-  }
-  async publishFeedPostOrLongVideo(ctx) {
-    const { page, profile, task, log, waitForUserIntervention } = ctx;
-    const pageUrl = profile.platformExtra?.fbPageUrl?.trim();
-    if (pageUrl && page.url() !== pageUrl) {
-      await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45e3 });
-      await humanSleep(2500, 3800);
-    }
-    const isLongVideo = task.contentType === "long_video";
-    log("info", `准备在 Facebook 发布${isLongVideo ? "横屏长视频帖子" : "图文动态"}...`);
-    const composerTrigger = await findFirstVisible(
-      page,
-      [
-        '[role="button"]:has-text("Photo/video")',
-        '[role="button"]:has-text("照片/视频")',
-        '[role="button"]:has-text("相片／影片")',
-        `[role="button"]:has-text("What's on your mind")`,
-        '[role="button"]:has-text("在想些什么")',
-        '[aria-label="Create a post"]'
-      ],
-      12e3
-    );
-    if (composerTrigger) {
-      await humanClick(page, composerTrigger);
-      await humanSleep(1800, 2800);
-    } else {
-      await waitForUserIntervention(
-        "请在当前 Facebook 页面点开发帖弹窗（创建帖子 / 照片或视频），然后点击客户端「继续执行」。"
-      );
-    }
-    let dialogFileInput = page.locator('[role="dialog"] input[type="file"]').first();
-    if (await dialogFileInput.count() === 0) {
-      const addMediaBtn = await findFirstVisible(
-        page,
-        [
-          '[role="dialog"] [aria-label*="Photo/video"]',
-          '[role="dialog"] [aria-label*="照片/视频"]'
-        ],
-        5e3
-      );
-      if (addMediaBtn) {
-        await humanClick(page, addMediaBtn);
-        await humanSleep(1e3, 1600);
-      }
-      dialogFileInput = page.locator('input[type="file"]').first();
-    }
-    if (await dialogFileInput.count() === 0) {
-      await waitForUserIntervention(
-        "未检测到发帖弹窗中的媒体文件上传框，请在弹窗内点击「添加照片/视频」图标后点击「继续执行」。"
-      );
-      dialogFileInput = page.locator('input[type="file"]').first();
-    }
-    if (isLongVideo) {
-      log("info", `正在上传长视频文件: ${task.mediaPaths[0]}`);
-      await dialogFileInput.setInputFiles(task.mediaPaths[0]);
-    } else {
-      log("info", `正在上传 ${task.mediaPaths.length} 张帖子图片...`);
-      await dialogFileInput.setInputFiles(task.mediaPaths);
-    }
-    await humanSleep(2500, 4500);
-    const fullText = formatCaptionWithTags(
-      [task.title.trim(), task.description.trim()].filter(Boolean).join("\n\n"),
-      task.tags
-    );
-    const textBox = await findFirstVisible(
-      page,
-      [
-        '[role="dialog"] [contenteditable="true"][role="textbox"]',
-        '[contenteditable="true"][role="textbox"]'
-      ],
-      1e4
-    );
-    if (textBox && fullText) {
-      log("info", "正在拟人化输入 Facebook 帖子正文与话题标签...");
-      await humanType(page, textBox, fullText, { clearExisting: false });
-      await humanSleep(1200, 2200);
-    }
-    log("info", "等待媒体预上传就绪并提交发布...");
-    const postSelectors = [
-      '[role="dialog"] [aria-label="Post"]:not([aria-disabled="true"])',
-      '[role="dialog"] [aria-label="发布"]:not([aria-disabled="true"])',
-      '[role="dialog"] [aria-label="Next"]:not([aria-disabled="true"])',
-      '[role="dialog"] [aria-label="下一步"]:not([aria-disabled="true"])'
-    ];
-    let submitBtn = null;
-    const deadline = Date.now() + 15 * 60 * 1e3;
-    while (Date.now() < deadline) {
-      submitBtn = await findFirstVisible(page, postSelectors, 3e3);
-      if (submitBtn) break;
-      await humanSleep(2e3, 3500);
-    }
-    if (!submitBtn) {
-      await waitForUserIntervention(
-        "媒体与文案已填入，请在发帖弹窗内确认上传完成并手动点击「发布 (Post)」，随后点击客户端「继续执行」。"
-      );
-      return {};
-    }
-    await humanClick(page, submitBtn);
-    await humanSleep(2500, 4e3);
-    const secondPostBtn = await findFirstVisible(
-      page,
-      [
-        '[role="dialog"] [aria-label="Post"]:not([aria-disabled="true"])',
-        '[role="dialog"] [aria-label="发布"]:not([aria-disabled="true"])'
-      ],
-      4e3
-    );
-    if (secondPostBtn) {
-      await humanClick(page, secondPostBtn);
-      await humanSleep(4e3, 6e3);
-    } else {
-      await humanSleep(3500, 5500);
-    }
-    log("success", "Facebook 内容发布流程执行完毕");
     return {};
   }
 }

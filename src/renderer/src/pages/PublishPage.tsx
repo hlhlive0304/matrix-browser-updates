@@ -8,7 +8,8 @@ import {
   Send,
   Calendar,
   CheckSquare,
-  Square
+  Square,
+  Link2
 } from 'lucide-react'
 import type {
   BrowserProfile,
@@ -46,6 +47,48 @@ export function PublishPage({
   const [overridePlatforms, setOverridePlatforms] = useState<Record<string, string>>({})
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [submitting, setSubmitting] = useState(false)
+
+  // Short-drama CPS promo link / code quick template (persisted in localStorage)
+  const [dramaLink, setDramaLink] = useState<string>(
+    () => localStorage.getItem('mx_drama_link') || ''
+  )
+  const [dramaAppName, setDramaAppName] = useState<string>(
+    () => localStorage.getItem('mx_drama_app') || 'GoodShort'
+  )
+  const [dramaCode, setDramaCode] = useState<string>(
+    () => localStorage.getItem('mx_drama_code') || ''
+  )
+
+  const applyDramaTemplate = (kind: 'watch_link' | 'next_part' | 'search_code'): void => {
+    localStorage.setItem('mx_drama_link', dramaLink.trim())
+    localStorage.setItem('mx_drama_app', dramaAppName.trim())
+    localStorage.setItem('mx_drama_code', dramaCode.trim())
+
+    let block = ''
+    if (kind === 'watch_link') {
+      if (!dramaLink.trim()) {
+        notify('error', '请先在下方填入这部剧的 APP 推广链接')
+        return
+      }
+      block = `Watch drama here 👇\n${dramaLink.trim()}`
+    } else if (kind === 'next_part') {
+      if (!dramaLink.trim()) {
+        notify('error', '请先在下方填入这部剧的 APP 推广链接')
+        return
+      }
+      block = `Next part is here!! More good episodes!! Please click the link 👇\n${dramaLink.trim()}`
+    } else {
+      if (!dramaCode.trim()) {
+        notify('error', '请先填入推广口令数字编码')
+        return
+      }
+      block = `Resume the story here. Install the "${dramaAppName.trim() || 'GoodShort'}" app, search for "${dramaCode.trim()}", and enjoy the whole show!`
+    }
+
+    setDescription((prev) => (prev.trim() ? `${prev.trim()}\n\n${block}` : block))
+    setTags((prev) => Array.from(new Set([...prev, 'shortdrama', 'drama', 'cdrama', 'tvseries'])))
+    notify('success', '已自动填入短剧推广引流话术与热门短剧标签')
+  }
 
   const eligiblePlatforms = useMemo(() => {
     return platforms.filter((p) => p.supportedContentTypes.includes(contentType))
@@ -289,6 +332,62 @@ export function PublishPage({
               placeholder="输入吸引点击的视频标题或帖子首行主题..."
               className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-zinc-100 outline-none focus:border-indigo-500"
             />
+          </div>
+
+          {/* Short-Drama Promo Link / Code Quick Generator */}
+          <div className="p-3.5 rounded-xl bg-indigo-950/25 border border-indigo-500/25 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-indigo-300 font-semibold flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5" />
+                短剧推广挂链 / 口令快捷模板 (自动记忆当前推广剧链接)
+              </span>
+            </div>
+            <input
+              value={dramaLink}
+              onChange={(e) => {
+                setDramaLink(e.target.value)
+                localStorage.setItem('mx_drama_link', e.target.value.trim())
+              }}
+              placeholder="粘贴短剧 APP 推广链接，如: https://abroad.yd126.com/ab_short/goodshort/8LQ2UPvj3i"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 font-mono text-[11px] text-zinc-200 outline-none focus:border-indigo-500"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                value={dramaAppName}
+                onChange={(e) => setDramaAppName(e.target.value)}
+                placeholder="口令推广 APP 名 (如 GoodShort / ShotShort)"
+                className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-[11px] text-zinc-200 outline-none"
+              />
+              <input
+                value={dramaCode}
+                onChange={(e) => setDramaCode(e.target.value)}
+                placeholder="推广口令号 (选填，如 443541)"
+                className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 font-mono text-[11px] text-zinc-200 outline-none"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => applyDramaTemplate('watch_link')}
+                className="px-2.5 py-1 rounded-md bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 text-[11px] font-medium cursor-pointer"
+              >
+                + 插入「Watch drama here 👇 + 链接」
+              </button>
+              <button
+                type="button"
+                onClick={() => applyDramaTemplate('next_part')}
+                className="px-2.5 py-1 rounded-md bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-200 text-[11px] cursor-pointer"
+              >
+                + 插入「Next part 催更话术 + 链接」
+              </button>
+              <button
+                type="button"
+                onClick={() => applyDramaTemplate('search_code')}
+                className="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[11px] cursor-pointer"
+              >
+                + 插入「口令推广文案 (不露剧名)」
+              </button>
+            </div>
           </div>
 
           <div>

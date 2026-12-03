@@ -15,7 +15,7 @@ import type { BrowserLauncher } from '../browser/launcher'
 import type { PlatformRegistry } from '../automation/adapters/base'
 import type { TaskRunner } from '../automation/task-runner'
 import type { OnlineUpdater } from '../updater/online-updater'
-import type { DriveManager } from '../drive/drive-manager'
+import { detectCloudDriveDirs, listImagesInFolder, resolveCloudDir } from '../cloud/cloud-drive'
 
 export interface RegisterIpcDeps {
   db: LocalDatabase
@@ -25,7 +25,6 @@ export interface RegisterIpcDeps {
   registry: PlatformRegistry
   taskRunner: TaskRunner
   updater: OnlineUpdater
-  drive: DriveManager
 }
 
 export function broadcastToRenderers(channel: string, payload?: unknown): void {
@@ -37,7 +36,7 @@ export function broadcastToRenderers(channel: string, payload?: unknown): void {
 }
 
 export function registerIpcHandlers(deps: RegisterIpcDeps): void {
-  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater, drive } = deps
+  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater } = deps
 
   // ---- Platforms ----
   ipcMain.handle('platforms:list', () => registry.listDescriptors())
@@ -236,25 +235,6 @@ export function registerIpcHandlers(deps: RegisterIpcDeps): void {
     return true
   })
 
-  // ---- Google Drive ----
-  ipcMain.handle('drive:getStatus', () => drive.getStatus())
-  ipcMain.handle('drive:saveClient', (_e, clientId: string, clientSecret: string) =>
-    drive.saveClient(clientId, clientSecret)
-  )
-  ipcMain.handle('drive:connect', () => drive.connect())
-  ipcMain.handle('drive:disconnect', () => drive.disconnect())
-  ipcMain.handle('drive:setAutoClean', (_e, on: boolean) => drive.setAutoClean(Boolean(on)))
-  ipcMain.handle('drive:clearCache', () => drive.clearCache())
-  ipcMain.handle(
-    'drive:list',
-    (_e, opts: { folderId: string; kind: 'video' | 'images'; query?: string; pageToken?: string }) =>
-      drive.list(opts)
-  )
-  ipcMain.handle(
-    'drive:download',
-    (_e, items: Array<{ id: string; name: string; size?: number }>) => drive.download(items)
-  )
-
   // ---- Kernel & Settings ----
   ipcMain.handle('settings:get', () => db.getSettings())
 
@@ -290,8 +270,13 @@ export function registerIpcHandlers(deps: RegisterIpcDeps): void {
       opts: {
         title?: string
         mediaKind: 'video' | 'images' | 'executable'
+        /** open the dialog in the cloud drive folder (Google Drive for Desktop etc.) */
+        useCloudDir?: boolean
       }
     ) => {
+      const defaultPath = opts.useCloudDir
+        ? (await resolveCloudDir(db.getSettings().cloudDriveDir)) || undefined
+        : undefined
       const filters =
         opts.mediaKind === 'video'
           ? [{ name: '视频文件', extensions: ['mp4', 'mov', 'webm', 'mkv', 'avi'] }]
@@ -301,12 +286,44 @@ export function registerIpcHandlers(deps: RegisterIpcDeps): void {
 
       const res = await dialog.showOpenDialog({
         title: opts.title || '选择文件',
+        defaultPath,
         filters,
         properties: opts.mediaKind === 'images' ? ['openFile', 'multiSelections'] : ['openFile']
       })
       return res.canceled ? [] : res.filePaths
     }
   )
+
+  // ---- Cloud drive (Google Drive for Desktop mount) ----
+  ipcMain.handle('cloud:getInfo', async () => {
+    const configured = db.getSettings().cloudDriveDir
+    const detected = await detectCloudDriveDirs()
+    const effective = await resolveCloudDir(configured)
+    return { configured, detected, effective }
+  })
+
+  ipcMain.handle('cloud:chooseDir', async () => {
+    const start = await resolveCloudDir(db.getSettings().cloudDriveDir)
+    const res = await dialog.showOpenDialog({
+      title: '选择云盘文件夹（例如 Google Drive 桌面版的 G:\\我的云端硬盘）',
+      defaultPath: start || undefined,
+      properties: ['openDirectory']
+    })
+    if (res.canceled || res.filePaths.length === 0) return null
+    db.updateSettings({ cloudDriveDir: res.filePaths[0] })
+    return res.filePaths[0]
+  })
+
+  ipcMain.handle('cloud:pickImageFolder', async () => {
+    const start = await resolveCloudDir(db.getSettings().cloudDriveDir)
+    const res = await dialog.showOpenDialog({
+      title: '选择云盘中的图片文件夹（导入其中所有图片）',
+      defaultPath: start || undefined,
+      properties: ['openDirectory']
+    })
+    if (res.canceled || res.filePaths.length === 0) return []
+    return listImagesInFolder(res.filePaths[0])
+  })
 
   ipcMain.handle('shell:openExternal', (_e, url: string) => {
     if (/^https?:\/\//i.test(url)) {

@@ -14369,63 +14369,13 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$F = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
-];
-const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$F);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$E = [
+const __iconNode$A = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
   ["path", { d: "M3 10h18", key: "8toen8" }]
 ];
-const Calendar = createLucideIcon("Calendar", __iconNode$E);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$D = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("Check", __iconNode$D);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$C = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("ChevronRight", __iconNode$C);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$B = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
-  ["path", { d: "M12 16V8", key: "1sbj14" }]
-];
-const CircleArrowUp = createLucideIcon("CircleArrowUp", __iconNode$B);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$A = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
-];
-const CircleCheck = createLucideIcon("CircleCheck", __iconNode$A);
+const Calendar = createLucideIcon("Calendar", __iconNode$A);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14434,10 +14384,10 @@ const CircleCheck = createLucideIcon("CircleCheck", __iconNode$A);
  */
 const __iconNode$z = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m15 9-6 6", key: "1uzhvr" }],
-  ["path", { d: "m9 9 6 6", key: "z0biqf" }]
+  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
+  ["path", { d: "M12 16V8", key: "1sbj14" }]
 ];
-const CircleX = createLucideIcon("CircleX", __iconNode$z);
+const CircleArrowUp = createLucideIcon("CircleArrowUp", __iconNode$z);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14446,9 +14396,9 @@ const CircleX = createLucideIcon("CircleX", __iconNode$z);
  */
 const __iconNode$y = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const Clock = createLucideIcon("Clock", __iconNode$y);
+const CircleCheck = createLucideIcon("CircleCheck", __iconNode$y);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14456,9 +14406,11 @@ const Clock = createLucideIcon("Clock", __iconNode$y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$x = [
-  ["path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", key: "p7xjir" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m15 9-6 6", key: "1uzhvr" }],
+  ["path", { d: "m9 9 6 6", key: "z0biqf" }]
 ];
-const Cloud = createLucideIcon("Cloud", __iconNode$x);
+const CircleX = createLucideIcon("CircleX", __iconNode$x);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14466,14 +14418,10 @@ const Cloud = createLucideIcon("Cloud", __iconNode$x);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$w = [
-  ["path", { d: "M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5", key: "laymnq" }],
-  ["path", { d: "M8.5 8.5v.01", key: "ue8clq" }],
-  ["path", { d: "M16 15.5v.01", key: "14dtrp" }],
-  ["path", { d: "M12 12v.01", key: "u5ubse" }],
-  ["path", { d: "M11 17v.01", key: "1hyl5a" }],
-  ["path", { d: "M7 14v.01", key: "uct60s" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
 ];
-const Cookie = createLucideIcon("Cookie", __iconNode$w);
+const Clock = createLucideIcon("Clock", __iconNode$w);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14481,6 +14429,31 @@ const Cookie = createLucideIcon("Cookie", __iconNode$w);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$v = [
+  ["path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", key: "p7xjir" }]
+];
+const Cloud = createLucideIcon("Cloud", __iconNode$v);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$u = [
+  ["path", { d: "M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5", key: "laymnq" }],
+  ["path", { d: "M8.5 8.5v.01", key: "ue8clq" }],
+  ["path", { d: "M16 15.5v.01", key: "14dtrp" }],
+  ["path", { d: "M12 12v.01", key: "u5ubse" }],
+  ["path", { d: "M11 17v.01", key: "1hyl5a" }],
+  ["path", { d: "M7 14v.01", key: "uct60s" }]
+];
+const Cookie = createLucideIcon("Cookie", __iconNode$u);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$t = [
   ["rect", { width: "16", height: "16", x: "4", y: "4", rx: "2", key: "14l7u7" }],
   ["rect", { width: "6", height: "6", x: "9", y: "9", rx: "1", key: "5aljv4" }],
   ["path", { d: "M15 2v2", key: "13l42r" }],
@@ -14492,31 +14465,7 @@ const __iconNode$v = [
   ["path", { d: "M9 2v2", key: "165o2o" }],
   ["path", { d: "M9 20v2", key: "i2bqo8" }]
 ];
-const Cpu = createLucideIcon("Cpu", __iconNode$v);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$u = [
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
-  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
-];
-const Download = createLucideIcon("Download", __iconNode$u);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$t = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("ExternalLink", __iconNode$t);
+const Cpu = createLucideIcon("Cpu", __iconNode$t);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14524,6 +14473,30 @@ const ExternalLink = createLucideIcon("ExternalLink", __iconNode$t);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$s = [
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
+  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
+];
+const Download = createLucideIcon("Download", __iconNode$s);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$r = [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+];
+const ExternalLink = createLucideIcon("ExternalLink", __iconNode$r);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$q = [
   ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
   ["path", { d: "M7 3v18", key: "bbkbws" }],
   ["path", { d: "M3 7.5h4", key: "zfgn84" }],
@@ -14533,14 +14506,14 @@ const __iconNode$s = [
   ["path", { d: "M17 7.5h4", key: "myr1c1" }],
   ["path", { d: "M17 16.5h4", key: "go4c1d" }]
 ];
-const Film = createLucideIcon("Film", __iconNode$s);
+const Film = createLucideIcon("Film", __iconNode$q);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$r = [
+const __iconNode$p = [
   ["circle", { cx: "15", cy: "19", r: "2", key: "u2pros" }],
   [
     "path",
@@ -14552,14 +14525,14 @@ const __iconNode$r = [
   ["path", { d: "M15 11v-1", key: "cntcp" }],
   ["path", { d: "M15 17v-2", key: "1279jj" }]
 ];
-const FolderArchive = createLucideIcon("FolderArchive", __iconNode$r);
+const FolderArchive = createLucideIcon("FolderArchive", __iconNode$p);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$q = [
+const __iconNode$o = [
   [
     "path",
     {
@@ -14568,35 +14541,7 @@ const __iconNode$q = [
     }
   ]
 ];
-const FolderOpen = createLucideIcon("FolderOpen", __iconNode$q);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$p = [
-  [
-    "path",
-    {
-      d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
-      key: "1kt360"
-    }
-  ]
-];
-const Folder = createLucideIcon("Folder", __iconNode$p);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$o = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
-  ["path", { d: "M2 12h20", key: "9i4pu4" }]
-];
-const Globe = createLucideIcon("Globe", __iconNode$o);
+const FolderOpen = createLucideIcon("FolderOpen", __iconNode$o);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14604,11 +14549,11 @@ const Globe = createLucideIcon("Globe", __iconNode$o);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$n = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", ry: "2", key: "1m3agn" }],
-  ["circle", { cx: "9", cy: "9", r: "2", key: "af1f0g" }],
-  ["path", { d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", key: "1xmnt7" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
+  ["path", { d: "M2 12h20", key: "9i4pu4" }]
 ];
-const Image = createLucideIcon("Image", __iconNode$n);
+const Globe = createLucideIcon("Globe", __iconNode$n);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14616,14 +14561,11 @@ const Image = createLucideIcon("Image", __iconNode$n);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$m = [
-  ["path", { d: "m5 8 6 6", key: "1wu5hv" }],
-  ["path", { d: "m4 14 6-6 2-3", key: "1k1g8d" }],
-  ["path", { d: "M2 5h12", key: "or177f" }],
-  ["path", { d: "M7 2h1", key: "1t2jsx" }],
-  ["path", { d: "m22 22-5-10-5 10", key: "don7ne" }],
-  ["path", { d: "M14 18h6", key: "1m8k6r" }]
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", ry: "2", key: "1m3agn" }],
+  ["circle", { cx: "9", cy: "9", r: "2", key: "af1f0g" }],
+  ["path", { d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", key: "1xmnt7" }]
 ];
-const Languages = createLucideIcon("Languages", __iconNode$m);
+const Image = createLucideIcon("Image", __iconNode$m);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14631,6 +14573,21 @@ const Languages = createLucideIcon("Languages", __iconNode$m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$l = [
+  ["path", { d: "m5 8 6 6", key: "1wu5hv" }],
+  ["path", { d: "m4 14 6-6 2-3", key: "1k1g8d" }],
+  ["path", { d: "M2 5h12", key: "or177f" }],
+  ["path", { d: "M7 2h1", key: "1t2jsx" }],
+  ["path", { d: "m22 22-5-10-5 10", key: "don7ne" }],
+  ["path", { d: "M14 18h6", key: "1m8k6r" }]
+];
+const Languages = createLucideIcon("Languages", __iconNode$l);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$k = [
   [
     "path",
     {
@@ -14653,20 +14610,7 @@ const __iconNode$l = [
     }
   ]
 ];
-const Layers = createLucideIcon("Layers", __iconNode$l);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$k = [
-  ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
-  ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
-  ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
-  ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
-];
-const LayoutGrid = createLucideIcon("LayoutGrid", __iconNode$k);
+const Layers = createLucideIcon("Layers", __iconNode$k);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14674,11 +14618,12 @@ const LayoutGrid = createLucideIcon("LayoutGrid", __iconNode$k);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$j = [
-  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
-  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
-  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+  ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
+  ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
+  ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
+  ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
 ];
-const Link2 = createLucideIcon("Link2", __iconNode$j);
+const LayoutGrid = createLucideIcon("LayoutGrid", __iconNode$j);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14686,28 +14631,40 @@ const Link2 = createLucideIcon("Link2", __iconNode$j);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$i = [
+  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
+  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
+  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+];
+const Link2 = createLucideIcon("Link2", __iconNode$i);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$h = [
   ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
   ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }],
   ["path", { d: "M13 6h8", key: "15sg57" }],
   ["path", { d: "M13 12h8", key: "h98zly" }],
   ["path", { d: "M13 18h8", key: "oe0vm4" }]
 ];
-const ListChecks = createLucideIcon("ListChecks", __iconNode$i);
+const ListChecks = createLucideIcon("ListChecks", __iconNode$h);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$h = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
-const LoaderCircle = createLucideIcon("LoaderCircle", __iconNode$h);
+const __iconNode$g = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("LoaderCircle", __iconNode$g);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$g = [
+const __iconNode$f = [
   ["path", { d: "M12 20h9", key: "t2du7b" }],
   [
     "path",
@@ -14717,26 +14674,15 @@ const __iconNode$g = [
     }
   ]
 ];
-const PenLine = createLucideIcon("PenLine", __iconNode$g);
+const PenLine = createLucideIcon("PenLine", __iconNode$f);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$f = [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]];
-const Play = createLucideIcon("Play", __iconNode$f);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$e = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
-];
-const Plus = createLucideIcon("Plus", __iconNode$e);
+const __iconNode$e = [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]];
+const Play = createLucideIcon("Play", __iconNode$e);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14744,12 +14690,10 @@ const Plus = createLucideIcon("Plus", __iconNode$e);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$d = [
-  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
-  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
-  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
-  ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
 ];
-const RefreshCw = createLucideIcon("RefreshCw", __iconNode$d);
+const Plus = createLucideIcon("Plus", __iconNode$d);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14757,10 +14701,12 @@ const RefreshCw = createLucideIcon("RefreshCw", __iconNode$d);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$c = [
-  ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
-  ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
+  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+  ["path", { d: "M8 16H3v5", key: "1cv678" }]
 ];
-const RotateCcw = createLucideIcon("RotateCcw", __iconNode$c);
+const RefreshCw = createLucideIcon("RefreshCw", __iconNode$c);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14768,10 +14714,10 @@ const RotateCcw = createLucideIcon("RotateCcw", __iconNode$c);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$b = [
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
-  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
+  ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
+  ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
 ];
-const Search = createLucideIcon("Search", __iconNode$b);
+const RotateCcw = createLucideIcon("RotateCcw", __iconNode$b);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14779,16 +14725,10 @@ const Search = createLucideIcon("Search", __iconNode$b);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$a = [
-  [
-    "path",
-    {
-      d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
-      key: "1ffxy3"
-    }
-  ],
-  ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
+  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
 ];
-const Send = createLucideIcon("Send", __iconNode$a);
+const Search = createLucideIcon("Search", __iconNode$a);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14799,13 +14739,13 @@ const __iconNode$9 = [
   [
     "path",
     {
-      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-      key: "oel41y"
+      d: "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z",
+      key: "1ffxy3"
     }
   ],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["path", { d: "m21.854 2.147-10.94 10.939", key: "12cjpa" }]
 ];
-const ShieldCheck = createLucideIcon("ShieldCheck", __iconNode$9);
+const Send = createLucideIcon("Send", __iconNode$9);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14819,9 +14759,10 @@ const __iconNode$8 = [
       d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
       key: "oel41y"
     }
-  ]
+  ],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const Shield = createLucideIcon("Shield", __iconNode$8);
+const ShieldCheck = createLucideIcon("ShieldCheck", __iconNode$8);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14829,10 +14770,15 @@ const Shield = createLucideIcon("Shield", __iconNode$8);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$7 = [
-  ["rect", { width: "14", height: "20", x: "5", y: "2", rx: "2", ry: "2", key: "1yt0o3" }],
-  ["path", { d: "M12 18h.01", key: "mhygvu" }]
+  [
+    "path",
+    {
+      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+      key: "oel41y"
+    }
+  ]
 ];
-const Smartphone = createLucideIcon("Smartphone", __iconNode$7);
+const Shield = createLucideIcon("Shield", __iconNode$7);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14840,10 +14786,10 @@ const Smartphone = createLucideIcon("Smartphone", __iconNode$7);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$6 = [
-  ["path", { d: "M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5", key: "1uzm8b" }],
-  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
+  ["rect", { width: "14", height: "20", x: "5", y: "2", rx: "2", ry: "2", key: "1yt0o3" }],
+  ["path", { d: "M12 18h.01", key: "mhygvu" }]
 ];
-const SquareCheckBig = createLucideIcon("SquareCheckBig", __iconNode$6);
+const Smartphone = createLucideIcon("Smartphone", __iconNode$6);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14851,9 +14797,10 @@ const SquareCheckBig = createLucideIcon("SquareCheckBig", __iconNode$6);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$5 = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+  ["path", { d: "M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5", key: "1uzm8b" }],
+  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
 ];
-const Square = createLucideIcon("Square", __iconNode$5);
+const SquareCheckBig = createLucideIcon("SquareCheckBig", __iconNode$5);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14861,13 +14808,9 @@ const Square = createLucideIcon("Square", __iconNode$5);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$4 = [
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
-  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
-  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
-  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
 ];
-const Trash2 = createLucideIcon("Trash2", __iconNode$4);
+const Square = createLucideIcon("Square", __iconNode$4);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14875,6 +14818,20 @@ const Trash2 = createLucideIcon("Trash2", __iconNode$4);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$3 = [
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+];
+const Trash2 = createLucideIcon("Trash2", __iconNode$3);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$2 = [
   [
     "path",
     {
@@ -14885,19 +14842,7 @@ const __iconNode$3 = [
   ["path", { d: "M12 9v4", key: "juzpu7" }],
   ["path", { d: "M12 17h.01", key: "p32p05" }]
 ];
-const TriangleAlert = createLucideIcon("TriangleAlert", __iconNode$3);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$2 = [
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["polyline", { points: "17 8 12 3 7 8", key: "t8dd8p" }],
-  ["line", { x1: "12", x2: "12", y1: "3", y2: "15", key: "widbto" }]
-];
-const Upload = createLucideIcon("Upload", __iconNode$2);
+const TriangleAlert = createLucideIcon("TriangleAlert", __iconNode$2);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14905,12 +14850,11 @@ const Upload = createLucideIcon("Upload", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", key: "1yyitq" }],
-  ["circle", { cx: "9", cy: "7", r: "4", key: "nufk8" }],
-  ["path", { d: "M22 21v-2a4 4 0 0 0-3-3.87", key: "kshegd" }],
-  ["path", { d: "M16 3.13a4 4 0 0 1 0 7.75", key: "1da9ce" }]
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["polyline", { points: "17 8 12 3 7 8", key: "t8dd8p" }],
+  ["line", { x1: "12", x2: "12", y1: "3", y2: "15", key: "widbto" }]
 ];
-const Users = createLucideIcon("Users", __iconNode$1);
+const Upload = createLucideIcon("Upload", __iconNode$1);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -16027,347 +15971,6 @@ function ProfileEditorModal({
     ] })
   ] }) });
 }
-const ROOT = { id: "root", name: "我的云端硬盘" };
-const SHARED = { id: "sharedWithMe", name: "与我共享" };
-function fmtSize(n) {
-  if (!n && n !== 0) return "";
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
-  if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`;
-  return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`;
-}
-function DrivePicker({
-  kind,
-  multi,
-  onClose,
-  onPicked,
-  notify
-}) {
-  const [status, setStatus] = reactExports.useState(null);
-  const [crumbs, setCrumbs] = reactExports.useState([ROOT]);
-  const [files, setFiles] = reactExports.useState([]);
-  const [nextToken, setNextToken] = reactExports.useState();
-  const [loading, setLoading] = reactExports.useState(false);
-  const [error, setError] = reactExports.useState("");
-  const [query, setQuery] = reactExports.useState("");
-  const [activeQuery, setActiveQuery] = reactExports.useState("");
-  const [selected, setSelected] = reactExports.useState(/* @__PURE__ */ new Map());
-  const [downloading, setDownloading] = reactExports.useState(false);
-  const [progress, setProgress] = reactExports.useState({});
-  const reqSeq = reactExports.useRef(0);
-  const current = crumbs[crumbs.length - 1];
-  const load = reactExports.useCallback(
-    async (folderId, q, pageToken) => {
-      const seq = ++reqSeq.current;
-      setLoading(true);
-      setError("");
-      try {
-        const res = await window.matrixApi.driveList({ folderId, kind, query: q, pageToken });
-        if (seq !== reqSeq.current) return;
-        setFiles((prev) => pageToken ? [...prev, ...res.files] : res.files);
-        setNextToken(res.nextPageToken);
-      } catch (err) {
-        if (seq !== reqSeq.current) return;
-        setError(err instanceof Error ? err.message : String(err));
-        if (!pageToken) setFiles([]);
-        setNextToken(void 0);
-      } finally {
-        if (seq === reqSeq.current) setLoading(false);
-      }
-    },
-    [kind]
-  );
-  reactExports.useEffect(() => {
-    void window.matrixApi.driveGetStatus().then(setStatus);
-    return window.matrixApi.onDriveProgress((p) => {
-      setProgress((prev) => ({ ...prev, [p.fileId]: p }));
-    });
-  }, []);
-  reactExports.useEffect(() => {
-    if (status?.connected) void load(current.id, activeQuery);
-  }, [status?.connected, current.id, activeQuery, load]);
-  const handleConnect = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      notify("info", "已在系统浏览器中打开 Google 授权页，请完成登录授权…");
-      const st = await window.matrixApi.driveConnect();
-      setStatus(st);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-  const openFolder = (item) => {
-    setActiveQuery("");
-    setQuery("");
-    setCrumbs((prev) => [...prev, { id: item.id, name: item.name }]);
-  };
-  const goCrumb = (idx) => {
-    setActiveQuery("");
-    setQuery("");
-    setCrumbs((prev) => prev.slice(0, idx + 1));
-  };
-  const switchRoot = (root) => {
-    setActiveQuery("");
-    setQuery("");
-    setCrumbs([root]);
-  };
-  const toggle = (item) => {
-    setSelected((prev) => {
-      const next = new Map(prev);
-      if (next.has(item.id)) {
-        next.delete(item.id);
-      } else {
-        if (!multi) next.clear();
-        next.set(item.id, item);
-      }
-      return next;
-    });
-  };
-  const confirm = async () => {
-    const items = Array.from(selected.values());
-    if (items.length === 0) return;
-    setDownloading(true);
-    setError("");
-    try {
-      const paths = await window.matrixApi.driveDownload(
-        items.map((i) => ({ id: i.id, name: i.name, size: i.size }))
-      );
-      onPicked(
-        paths,
-        items.map((i) => i.name)
-      );
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setDownloading(false);
-    }
-  };
-  const KindIcon = kind === "images" ? Image : Film;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-6", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-zinc-900 border border-zinc-700 shadow-2xl text-xs", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between px-5 py-3.5 border-b border-zinc-800", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm font-semibold text-zinc-100", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Cloud, { className: "w-4 h-4 text-sky-400" }),
-        "从 Google Drive 选择",
-        kind === "images" ? "图片" : "视频",
-        status?.email && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ml-2 text-[11px] font-normal text-zinc-400", children: status.email })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: onClose,
-          disabled: downloading,
-          className: "text-zinc-400 hover:text-zinc-100 cursor-pointer disabled:opacity-40",
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
-        }
-      )
-    ] }),
-    !status ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-8 text-center text-zinc-500", children: "加载中…" }) : !status.configured ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-8 text-center space-y-2 text-zinc-300 leading-relaxed", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: "尚未配置 Google Drive 授权。" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-zinc-500", children: "请先到左侧「内核与设置」→「Google Drive 云盘」填入 OAuth 客户端 ID 与密钥并完成连接。" })
-    ] }) : !status.connected ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-8 text-center space-y-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-zinc-300", children: status.error || "尚未连接 Google Drive，点击下方按钮在系统浏览器中授权。" }),
-      error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-rose-400", children: error }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "button",
-        {
-          type: "button",
-          onClick: () => void handleConnect(),
-          disabled: loading,
-          className: "px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5",
-          children: [
-            loading && /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }),
-            "连接 Google Drive"
-          ]
-        }
-      )
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-5 py-3 space-y-2.5 border-b border-zinc-800", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => switchRoot(ROOT),
-              className: `px-2.5 py-1 rounded-md cursor-pointer inline-flex items-center gap-1 ${crumbs[0].id === "root" ? "bg-sky-500/20 text-sky-300" : "bg-zinc-800 text-zinc-300"}`,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Cloud, { className: "w-3.5 h-3.5" }),
-                "我的云端硬盘"
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => switchRoot(SHARED),
-              className: `px-2.5 py-1 rounded-md cursor-pointer inline-flex items-center gap-1 ${crumbs[0].id === "sharedWithMe" ? "bg-sky-500/20 text-sky-300" : "bg-zinc-800 text-zinc-300"}`,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { className: "w-3.5 h-3.5" }),
-                "与我共享"
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "form",
-            {
-              className: "ml-auto flex items-center gap-1.5",
-              onSubmit: (e) => {
-                e.preventDefault();
-                setActiveQuery(query.trim());
-              },
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "input",
-                  {
-                    value: query,
-                    onChange: (e) => setQuery(e.target.value),
-                    placeholder: "按文件名搜索（全盘）",
-                    className: "w-52 bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1 text-zinc-100 outline-none focus:border-sky-500"
-                  }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "button",
-                  {
-                    type: "submit",
-                    className: "p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer",
-                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { className: "w-3.5 h-3.5" })
-                  }
-                )
-              ]
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1 text-zinc-400 flex-wrap", children: [
-          crumbs.length > 1 && !activeQuery && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              onClick: () => goCrumb(crumbs.length - 2),
-              className: "mr-1 text-zinc-300 hover:text-white cursor-pointer",
-              children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { className: "w-3.5 h-3.5" })
-            }
-          ),
-          activeQuery ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            "搜索「",
-            activeQuery,
-            "」",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  setActiveQuery("");
-                  setQuery("");
-                },
-                className: "ml-2 text-sky-400 hover:underline cursor-pointer",
-                children: "清除"
-              }
-            )
-          ] }) : crumbs.map((c, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React.Fragment, { children: [
-            i > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { className: "w-3 h-3 text-zinc-600" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => goCrumb(i),
-                className: `cursor-pointer hover:text-zinc-100 ${i === crumbs.length - 1 ? "text-zinc-100" : ""}`,
-                children: c.name
-              }
-            )
-          ] }, c.id + i))
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 overflow-y-auto px-3 py-2 min-h-[240px]", children: [
-        error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-2 py-2 text-rose-400", children: error }),
-        !error && !loading && files.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-8 text-center text-zinc-500", children: [
-          "此处没有",
-          kind === "images" ? "图片" : "视频",
-          "或文件夹"
-        ] }),
-        files.map((f) => {
-          const isSel = selected.has(f.id);
-          const prog = progress[f.id];
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "div",
-            {
-              onClick: () => f.isFolder ? openFolder(f) : !downloading && toggle(f),
-              className: `flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer ${isSel ? "bg-sky-500/15" : "hover:bg-zinc-800/70"}`,
-              children: [
-                f.isFolder ? /* @__PURE__ */ jsxRuntimeExports.jsx(Folder, { className: "w-4 h-4 text-amber-400 shrink-0" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(KindIcon, { className: "w-4 h-4 text-zinc-400 shrink-0" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "flex-1 truncate text-zinc-100", children: f.name }),
-                !f.isFolder && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-zinc-500 w-20 text-right", children: fmtSize(f.size) }),
-                !f.isFolder && downloading && prog && !prog.done && prog.total > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-sky-400 w-12 text-right", children: [
-                  Math.floor(prog.received / prog.total * 100),
-                  "%"
-                ] }),
-                !f.isFolder && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "span",
-                  {
-                    className: `w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isSel ? "bg-sky-500 border-sky-500" : "border-zinc-600"}`,
-                    children: isSel && /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "w-3 h-3 text-white" })
-                  }
-                ),
-                f.isFolder && /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { className: "w-3.5 h-3.5 text-zinc-600" })
-              ]
-            },
-            f.id
-          );
-        }),
-        loading && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 text-center text-zinc-500 inline-flex w-full justify-center items-center gap-1.5", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }),
-          " 加载中…"
-        ] }),
-        nextToken && !loading && /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            onClick: () => void load(current.id, activeQuery, nextToken),
-            className: "w-full py-2 text-sky-400 hover:underline cursor-pointer",
-            children: "加载更多"
-          }
-        )
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between px-5 py-3 border-t border-zinc-800", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-zinc-400", children: [
-          "已选 ",
-          selected.size,
-          " 个",
-          multi ? "" : "（单选）",
-          downloading && "，正在下载到本地缓存…"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              onClick: onClose,
-              disabled: downloading,
-              className: "px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer disabled:opacity-40",
-              children: "取消"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => void confirm(),
-              disabled: selected.size === 0 || downloading,
-              className: "px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5",
-              children: [
-                downloading && /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }),
-                "下载并使用所选"
-              ]
-            }
-          )
-        ] })
-      ] })
-    ] })
-  ] }) });
-}
 function PublishPage({
   profiles,
   platforms,
@@ -16380,7 +15983,6 @@ function PublishPage({
   const [tagInput, setTagInput] = reactExports.useState("");
   const [tags, setTags] = reactExports.useState([]);
   const [mediaPaths, setMediaPaths] = reactExports.useState([]);
-  const [driveOpen, setDriveOpen] = reactExports.useState(false);
   const [coverPath, setCoverPath] = reactExports.useState("");
   const [visibility, setVisibility] = reactExports.useState("public");
   const [isScheduled, setIsScheduled] = reactExports.useState(false);
@@ -16444,11 +16046,12 @@ ${block}` : block);
     if (platforms.some((pl) => pl.id === profile.platform)) return profile.platform;
     return eligiblePlatforms[0]?.id || "youtube";
   };
-  const handlePickMedia = async () => {
+  const handlePickMedia = async (fromCloud = false) => {
     const kind = contentType === "image_text" ? "images" : "video";
     const files = await window.matrixApi.pickFiles({
-      title: contentType === "image_text" ? "选择一张或多张发布图片" : "选择要发布的视频文件",
-      mediaKind: kind
+      title: fromCloud ? "从云盘选择素材" : contentType === "image_text" ? "选择一张或多张发布图片" : "选择要发布的视频文件",
+      mediaKind: kind,
+      useCloudDir: fromCloud
     });
     if (files.length > 0) {
       setMediaPaths(contentType === "image_text" ? [...mediaPaths, ...files] : [files[0]]);
@@ -16458,14 +16061,14 @@ ${block}` : block);
       }
     }
   };
-  const handleDrivePicked = (paths, names) => {
-    if (paths.length === 0) return;
-    setMediaPaths(contentType === "image_text" ? [...mediaPaths, ...paths] : [paths[0]]);
-    if (!title.trim()) {
-      const base = names[0]?.replace(/\.[^.]+$/, "") || "";
-      if (base) setTitle(base);
+  const handleCloudImageFolder = async () => {
+    const files = await window.matrixApi.cloudPickImageFolder();
+    if (files.length === 0) {
+      notify("info", "所选文件夹内没有 jpg / png / webp 图片");
+      return;
     }
-    notify("success", `已从 Google Drive 下载 ${paths.length} 个文件到本地缓存`);
+    setMediaPaths((prev) => [...prev, ...files]);
+    notify("success", `已从云盘文件夹导入 ${files.length} 张图片`);
   };
   const handlePickCover = async () => {
     const files = await window.matrixApi.pickFiles({
@@ -16594,7 +16197,7 @@ ${block}` : block);
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "div",
             {
-              onClick: () => void handlePickMedia(),
+              onClick: () => void handlePickMedia(false),
               className: "border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-xl p-5 text-center cursor-pointer transition bg-zinc-950/50",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(Upload, { className: "w-6 h-6 text-zinc-400 mx-auto mb-1.5" }),
@@ -16605,29 +16208,34 @@ ${block}` : block);
               ]
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => setDriveOpen(true),
-              className: "mt-2 w-full px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center justify-center gap-1.5",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Cloud, { className: "w-3.5 h-3.5" }),
-                "或从 Google Drive 云盘选择",
-                contentType === "image_text" ? "图片" : "视频"
-              ]
-            }
-          ),
-          driveOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            DrivePicker,
-            {
-              kind: contentType === "image_text" ? "images" : "video",
-              multi: contentType === "image_text",
-              onClose: () => setDriveOpen(false),
-              onPicked: handleDrivePicked,
-              notify
-            }
-          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => void handlePickMedia(true),
+                className: "flex-1 px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center justify-center gap-1.5",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Cloud, { className: "w-3.5 h-3.5" }),
+                  "从云盘选择",
+                  contentType === "image_text" ? "图片" : "视频",
+                  "（Google Drive 等）"
+                ]
+              }
+            ),
+            contentType === "image_text" && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => void handleCloudImageFolder(),
+                className: "px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center gap-1.5",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(FolderOpen, { className: "w-3.5 h-3.5" }),
+                  "导入整个文件夹的图片"
+                ]
+              }
+            )
+          ] }),
           mediaPaths.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-2.5 space-y-1.5", children: mediaPaths.map((mp, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "div",
             {
@@ -17394,15 +17002,12 @@ function SettingsPage({
   notify
 }) {
   const [repoInput, setRepoInput] = reactExports.useState(settings?.updateManifestUrl || "");
-  const [drive, setDrive] = reactExports.useState(null);
-  const [driveClientId, setDriveClientId] = reactExports.useState("");
-  const [driveSecret, setDriveSecret] = reactExports.useState("");
-  const [driveBusy, setDriveBusy] = reactExports.useState(false);
+  const [cloud, setCloud] = reactExports.useState(null);
+  const refreshCloud = () => {
+    void window.matrixApi.cloudGetInfo().then(setCloud);
+  };
   reactExports.useEffect(() => {
-    void window.matrixApi.driveGetStatus().then((st) => {
-      setDrive(st);
-      setDriveClientId(st.clientId || "");
-    });
+    refreshCloud();
   }, []);
   reactExports.useEffect(() => {
     if (settings) {
@@ -17465,38 +17070,18 @@ function SettingsPage({
       await onRefresh();
     }
   };
-  const handleDriveSave = async () => {
-    try {
-      const st = await window.matrixApi.driveSaveClient(driveClientId, driveSecret);
-      setDrive(st);
-      setDriveSecret("");
-      notify("success", "已保存 Google Drive OAuth 凭据，请点击「连接 Google Drive」授权");
-    } catch (err) {
-      notify("error", err instanceof Error ? err.message : String(err));
+  const handleChooseCloudDir = async () => {
+    const dir = await window.matrixApi.cloudChooseDir();
+    if (dir) {
+      notify("success", `云盘目录已设置为：${dir}`);
+      refreshCloud();
+      await onRefresh();
     }
   };
-  const handleDriveConnect = async () => {
-    setDriveBusy(true);
-    try {
-      notify("info", "已在系统浏览器中打开 Google 授权页，请完成登录授权…");
-      const st = await window.matrixApi.driveConnect();
-      setDrive(st);
-      notify("success", `已连接 Google Drive${st.email ? "：" + st.email : ""}`);
-    } catch (err) {
-      notify("error", err instanceof Error ? err.message : String(err));
-      setDrive(await window.matrixApi.driveGetStatus());
-    } finally {
-      setDriveBusy(false);
-    }
-  };
-  const handleDriveDisconnect = async () => {
-    setDrive(await window.matrixApi.driveDisconnect());
-    notify("info", "已断开 Google Drive 连接");
-  };
-  const handleDriveClearCache = async () => {
-    const freed = await window.matrixApi.driveClearCache();
-    setDrive(await window.matrixApi.driveGetStatus());
-    notify("success", `已清理云盘缓存，释放 ${(freed / 1024 / 1024).toFixed(1)} MB`);
+  const handleResetCloudDir = async () => {
+    await window.matrixApi.updateSettings({ cloudDriveDir: "" });
+    refreshCloud();
+    await onRefresh();
   };
   const dl = kernelInfo.downloadState;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6 max-w-4xl", children: [
@@ -17686,168 +17271,63 @@ function SettingsPage({
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4 text-xs", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-3.5 text-xs", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-base font-semibold text-zinc-100", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Cloud, { className: "w-5 h-5 text-sky-400" }),
-          "Google Drive 云盘"
+          "云盘（Google Drive 桌面版）"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "span",
           {
-            className: `px-2.5 py-1 rounded-full ${drive?.connected ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800 text-zinc-400"}`,
-            children: drive?.connected ? `已连接${drive.email ? "：" + drive.email : ""}` : "未连接"
+            className: `px-2.5 py-1 rounded-full ${cloud?.effective ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800 text-zinc-400"}`,
+            children: cloud?.effective ? "已识别云盘目录" : "未识别到云盘"
           }
         )
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-zinc-400 leading-relaxed", children: [
-        "连接后，在「自动发布台」可直接浏览自己的 Drive 文件夹并选择视频/图片，软件会自动下载到本地缓存后再走原有发布流程。 授权在系统浏览器里完成，软件只申请",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "text-zinc-300", children: "只读" }),
-        "权限（drive.readonly），不会修改或删除你云盘里的任何文件。"
+        "电脑安装并登录「Google Drive 桌面版」后，云盘会出现在资源管理器里（如 ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("code", { children: "G:\\" }),
+        "）。 发布台的「从云盘选择」会直接在该目录打开文件选择框，选中的文件按原路径使用，不会被复制、移动或删除。 也可以手动指定其他网盘目录（OneDrive、百度网盘同步文件夹等）。"
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "rounded-lg bg-zinc-950/60 border border-zinc-800 px-3.5 py-2.5 text-zinc-400", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { className: "cursor-pointer text-zinc-300", children: "如何获取 OAuth 客户端 ID / 密钥（只需配置一次）" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("ol", { className: "list-decimal pl-5 mt-2 space-y-1 leading-relaxed", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            "打开",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => void window.matrixApi.openExternal("https://console.cloud.google.com/projectcreate"),
-                className: "text-sky-400 hover:underline cursor-pointer",
-                children: "Google Cloud 控制台"
-              }
-            ),
-            "，新建一个项目。"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            "在",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => void window.matrixApi.openExternal(
-                  "https://console.cloud.google.com/apis/library/drive.googleapis.com"
-                ),
-                className: "text-sky-400 hover:underline cursor-pointer",
-                children: "API 库"
-              }
-            ),
-            " ",
-            "搜索并启用「Google Drive API」。"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            "「API 和服务 → OAuth 权限请求屏幕」：用户类型选「外部」，把",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "你自己的 Google 账号" }),
-            "添加为「测试用户」。"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            "在",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => void window.matrixApi.openExternal("https://console.cloud.google.com/apis/credentials"),
-                className: "text-sky-400 hover:underline cursor-pointer",
-                children: "凭据"
-              }
-            ),
-            " ",
-            "页面「创建凭据 → OAuth 客户端 ID」，应用类型选",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "「桌面应用」" }),
-            "，把客户端 ID 和密钥复制到下方。"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("li", { className: "text-amber-400/90", children: "注意：应用处于「测试」状态时 Google 授权 7 天后会过期，到期后重新点一次「连接」即可（发布到「正式版」可避免）。" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2.5", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "input",
-          {
-            value: driveClientId,
-            onChange: (e) => setDriveClientId(e.target.value),
-            placeholder: "OAuth 客户端 ID（xxxx.apps.googleusercontent.com）",
-            className: "bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-zinc-100 font-mono outline-none focus:border-sky-500"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "input",
-          {
-            type: "password",
-            value: driveSecret,
-            onChange: (e) => setDriveSecret(e.target.value),
-            placeholder: drive?.configured ? "客户端密钥（已保存；如需更换请重新输入）" : "OAuth 客户端密钥（GOCSPX-…）",
-            className: "bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-zinc-100 font-mono outline-none focus:border-sky-500"
-          }
-        )
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-lg bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 font-mono text-zinc-200 break-all", children: cloud?.effective || "未找到 Google Drive 盘符，请先安装登录桌面版，或点击下方「选择云盘文件夹」手动指定" }),
+      cloud && cloud.detected.length > 0 && !cloud.configured && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-zinc-500", children: [
+        "自动检测到：",
+        cloud.detected.join("　")
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-2.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
             type: "button",
-            onClick: () => void handleDriveSave(),
-            disabled: !driveClientId.trim() || !driveSecret.trim(),
-            className: "px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 cursor-pointer disabled:opacity-40",
-            children: "保存凭据"
+            onClick: () => void handleChooseCloudDir(),
+            className: "px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer",
+            children: "选择云盘文件夹"
+          }
+        ),
+        cloud?.configured && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => void handleResetCloudDir(),
+            className: "px-3.5 py-2 rounded-lg text-zinc-400 hover:text-zinc-200 cursor-pointer",
+            children: "恢复自动检测"
           }
         ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "button",
           {
             type: "button",
-            onClick: () => void handleDriveConnect(),
-            disabled: !drive?.configured || driveBusy,
-            className: "px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5",
+            onClick: () => void window.matrixApi.openExternal("https://www.google.com/drive/download/"),
+            className: "px-3.5 py-2 rounded-lg text-zinc-400 hover:text-zinc-200 inline-flex items-center gap-1 cursor-pointer",
             children: [
-              driveBusy && /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }),
-              drive?.connected ? "重新授权" : "连接 Google Drive"
+              "下载 Google Drive 桌面版",
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { className: "w-3.5 h-3.5" })
             ]
-          }
-        ),
-        drive?.connected && /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            onClick: () => void handleDriveDisconnect(),
-            className: "px-3.5 py-2 rounded-lg text-zinc-400 hover:text-rose-300 cursor-pointer",
-            children: "断开连接"
           }
         )
       ] }),
-      drive?.error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-amber-400", children: drive.error }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-1 border-t border-zinc-800 flex flex-wrap items-center gap-4 text-zinc-400", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "flex items-center gap-2 cursor-pointer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "input",
-            {
-              type: "checkbox",
-              checked: drive?.autoCleanCache !== false,
-              onChange: async (e) => setDrive(await window.matrixApi.driveSetAutoClean(e.target.checked)),
-              className: "accent-sky-500"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-zinc-200", children: "发布完成后自动清理云盘下载缓存" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          "当前缓存：",
-          ((drive?.cacheBytes || 0) / 1024 / 1024).toFixed(1),
-          " MB"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "button",
-            onClick: () => void handleDriveClearCache(),
-            className: "text-sky-400 hover:underline cursor-pointer",
-            children: "立即清空缓存"
-          }
-        )
-      ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-zinc-500 leading-relaxed", children: "提示：桌面版默认的「串流」模式下，文件在被读取时才会下载，发布大视频时上传会先等待下载。 想提速可在资源管理器里对素材文件夹右键 → 「Google Drive」→「脱机使用」。" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4 text-xs", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-sm font-semibold text-zinc-100", children: "防风控保护与任务并发策略" }),

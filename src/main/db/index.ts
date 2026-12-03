@@ -147,6 +147,7 @@ export class LocalDatabase {
       keepBrowserOpenOnFail: true,
       autoCheckUpdate: true,
       updateManifestUrl: 'hlhlive0304/matrix-browser-updates',
+      cloudDriveDir: '',
       dataDir: this.dataDir
     }
     const stmt = this.db.prepare('SELECT value FROM settings WHERE key = ?')

@@ -4,9 +4,6 @@ import type {
   BrowserProfile,
   CreateProfileInput,
   CreatePublishTasksBatchInput,
-  DriveDownloadProgress,
-  DriveListResult,
-  DriveStatus,
   InlineProxy,
   KernelInfo,
   PlatformDescriptor,
@@ -91,33 +88,17 @@ export const matrixApi = {
     ipcRenderer.invoke('kernel:downloadFingerprintChromium'),
   importKernelZip: (): Promise<KernelInfo | null> => ipcRenderer.invoke('kernel:importZip'),
 
-  // Google Drive
-  driveGetStatus: (): Promise<DriveStatus> => ipcRenderer.invoke('drive:getStatus'),
-  driveSaveClient: (clientId: string, clientSecret: string): Promise<DriveStatus> =>
-    ipcRenderer.invoke('drive:saveClient', clientId, clientSecret),
-  driveConnect: (): Promise<DriveStatus> => ipcRenderer.invoke('drive:connect'),
-  driveDisconnect: (): Promise<DriveStatus> => ipcRenderer.invoke('drive:disconnect'),
-  driveSetAutoClean: (on: boolean): Promise<DriveStatus> =>
-    ipcRenderer.invoke('drive:setAutoClean', on),
-  driveClearCache: (): Promise<number> => ipcRenderer.invoke('drive:clearCache'),
-  driveList: (opts: {
-    folderId: string
-    kind: 'video' | 'images'
-    query?: string
-    pageToken?: string
-  }): Promise<DriveListResult> => ipcRenderer.invoke('drive:list', opts),
-  driveDownload: (items: Array<{ id: string; name: string; size?: number }>): Promise<string[]> =>
-    ipcRenderer.invoke('drive:download', items),
-  onDriveProgress: (cb: (p: DriveDownloadProgress) => void): (() => void) => {
-    const handler = (_e: unknown, p: DriveDownloadProgress): void => cb(p)
-    ipcRenderer.on('event:driveProgress', handler)
-    return () => ipcRenderer.removeListener('event:driveProgress', handler)
-  },
+  // Cloud drive folder
+  cloudGetInfo: (): Promise<{ configured: string; detected: string[]; effective: string }> =>
+    ipcRenderer.invoke('cloud:getInfo'),
+  cloudChooseDir: (): Promise<string | null> => ipcRenderer.invoke('cloud:chooseDir'),
+  cloudPickImageFolder: (): Promise<string[]> => ipcRenderer.invoke('cloud:pickImageFolder'),
 
   // Dialogs & Shell
   pickFiles: (opts: {
     title?: string
     mediaKind: 'video' | 'images' | 'executable'
+    useCloudDir?: boolean
   }): Promise<string[]> => ipcRenderer.invoke('dialog:pickFiles', opts),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:openExternal', url),
   openDataDir: (): Promise<string> => ipcRenderer.invoke('shell:openDataDir'),

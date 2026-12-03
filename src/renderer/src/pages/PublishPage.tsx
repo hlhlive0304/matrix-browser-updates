@@ -10,9 +10,9 @@ import {
   CheckSquare,
   Square,
   Link2,
-  Cloud
+  Cloud,
+  FolderOpen
 } from 'lucide-react'
-import { DrivePicker } from '../components/DrivePicker'
 import type {
   BrowserProfile,
   ContentType,
@@ -39,7 +39,6 @@ export function PublishPage({
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [mediaPaths, setMediaPaths] = useState<string[]>([])
-  const [driveOpen, setDriveOpen] = useState(false)
   const [coverPath, setCoverPath] = useState<string>('')
   const [visibility, setVisibility] = useState<'public' | 'unlisted' | 'private'>('public')
   const [isScheduled, setIsScheduled] = useState(false)
@@ -110,11 +109,16 @@ export function PublishPage({
     return eligiblePlatforms[0]?.id || 'youtube'
   }
 
-  const handlePickMedia = async (): Promise<void> => {
+  const handlePickMedia = async (fromCloud = false): Promise<void> => {
     const kind = contentType === 'image_text' ? 'images' : 'video'
     const files = await window.matrixApi.pickFiles({
-      title: contentType === 'image_text' ? '选择一张或多张发布图片' : '选择要发布的视频文件',
-      mediaKind: kind
+      title: fromCloud
+        ? '从云盘选择素材'
+        : contentType === 'image_text'
+          ? '选择一张或多张发布图片'
+          : '选择要发布的视频文件',
+      mediaKind: kind,
+      useCloudDir: fromCloud
     })
     if (files.length > 0) {
       setMediaPaths(contentType === 'image_text' ? [...mediaPaths, ...files] : [files[0]])
@@ -125,14 +129,14 @@ export function PublishPage({
     }
   }
 
-  const handleDrivePicked = (paths: string[], names: string[]): void => {
-    if (paths.length === 0) return
-    setMediaPaths(contentType === 'image_text' ? [...mediaPaths, ...paths] : [paths[0]])
-    if (!title.trim()) {
-      const base = names[0]?.replace(/\.[^.]+$/, '') || ''
-      if (base) setTitle(base)
+  const handleCloudImageFolder = async (): Promise<void> => {
+    const files = await window.matrixApi.cloudPickImageFolder()
+    if (files.length === 0) {
+      notify('info', '所选文件夹内没有 jpg / png / webp 图片')
+      return
     }
-    notify('success', `已从 Google Drive 下载 ${paths.length} 个文件到本地缓存`)
+    setMediaPaths((prev) => [...prev, ...files])
+    notify('success', `已从云盘文件夹导入 ${files.length} 张图片`)
   }
 
   const handlePickCover = async (): Promise<void> => {
@@ -286,7 +290,7 @@ export function PublishPage({
               1. 选择本地{contentType === 'image_text' ? '图片素材 (支持多选)' : '视频文件'} *
             </label>
             <div
-              onClick={() => void handlePickMedia()}
+              onClick={() => void handlePickMedia(false)}
               className="border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-xl p-5 text-center cursor-pointer transition bg-zinc-950/50"
             >
               <Upload className="w-6 h-6 text-zinc-400 mx-auto mb-1.5" />
@@ -295,24 +299,26 @@ export function PublishPage({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setDriveOpen(true)}
-              className="mt-2 w-full px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center justify-center gap-1.5"
-            >
-              <Cloud className="w-3.5 h-3.5" />
-              或从 Google Drive 云盘选择{contentType === 'image_text' ? '图片' : '视频'}
-            </button>
-
-            {driveOpen && (
-              <DrivePicker
-                kind={contentType === 'image_text' ? 'images' : 'video'}
-                multi={contentType === 'image_text'}
-                onClose={() => setDriveOpen(false)}
-                onPicked={handleDrivePicked}
-                notify={notify}
-              />
-            )}
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => void handlePickMedia(true)}
+                className="flex-1 px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center justify-center gap-1.5"
+              >
+                <Cloud className="w-3.5 h-3.5" />
+                从云盘选择{contentType === 'image_text' ? '图片' : '视频'}（Google Drive 等）
+              </button>
+              {contentType === 'image_text' && (
+                <button
+                  type="button"
+                  onClick={() => void handleCloudImageFolder()}
+                  className="px-3 py-2 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  导入整个文件夹的图片
+                </button>
+              )}
+            </div>
 
             {mediaPaths.length > 0 && (
               <div className="mt-2.5 space-y-1.5">

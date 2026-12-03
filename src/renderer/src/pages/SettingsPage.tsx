@@ -9,10 +9,9 @@ import {
   Cpu,
   RefreshCw,
   ArrowUpCircle,
-  Cloud,
-  Loader2
+  Cloud
 } from 'lucide-react'
-import type { AppSettings, DriveStatus, KernelInfo, UpdateState } from '@shared/types'
+import type { AppSettings, KernelInfo, UpdateState } from '@shared/types'
 import type { ToastMessage } from '../App'
 
 interface SettingsPageProps {
@@ -31,16 +30,14 @@ export function SettingsPage({
   notify
 }: SettingsPageProps): React.JSX.Element {
   const [repoInput, setRepoInput] = useState(settings?.updateManifestUrl || '')
-  const [drive, setDrive] = useState<DriveStatus | null>(null)
-  const [driveClientId, setDriveClientId] = useState('')
-  const [driveSecret, setDriveSecret] = useState('')
-  const [driveBusy, setDriveBusy] = useState(false)
+  const [cloud, setCloud] = useState<{ configured: string; detected: string[]; effective: string } | null>(null)
+
+  const refreshCloud = (): void => {
+    void window.matrixApi.cloudGetInfo().then(setCloud)
+  }
 
   useEffect(() => {
-    void window.matrixApi.driveGetStatus().then((st) => {
-      setDrive(st)
-      setDriveClientId(st.clientId || '')
-    })
+    refreshCloud()
   }, [])
 
   useEffect(() => {
@@ -111,41 +108,19 @@ export function SettingsPage({
     }
   }
 
-  const handleDriveSave = async (): Promise<void> => {
-    try {
-      const st = await window.matrixApi.driveSaveClient(driveClientId, driveSecret)
-      setDrive(st)
-      setDriveSecret('')
-      notify('success', '已保存 Google Drive OAuth 凭据，请点击「连接 Google Drive」授权')
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : String(err))
+  const handleChooseCloudDir = async (): Promise<void> => {
+    const dir = await window.matrixApi.cloudChooseDir()
+    if (dir) {
+      notify('success', `云盘目录已设置为：${dir}`)
+      refreshCloud()
+      await onRefresh()
     }
   }
 
-  const handleDriveConnect = async (): Promise<void> => {
-    setDriveBusy(true)
-    try {
-      notify('info', '已在系统浏览器中打开 Google 授权页，请完成登录授权…')
-      const st = await window.matrixApi.driveConnect()
-      setDrive(st)
-      notify('success', `已连接 Google Drive${st.email ? '：' + st.email : ''}`)
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : String(err))
-      setDrive(await window.matrixApi.driveGetStatus())
-    } finally {
-      setDriveBusy(false)
-    }
-  }
-
-  const handleDriveDisconnect = async (): Promise<void> => {
-    setDrive(await window.matrixApi.driveDisconnect())
-    notify('info', '已断开 Google Drive 连接')
-  }
-
-  const handleDriveClearCache = async (): Promise<void> => {
-    const freed = await window.matrixApi.driveClearCache()
-    setDrive(await window.matrixApi.driveGetStatus())
-    notify('success', `已清理云盘缓存，释放 ${(freed / 1024 / 1024).toFixed(1)} MB`)
+  const handleResetCloudDir = async (): Promise<void> => {
+    await window.matrixApi.updateSettings({ cloudDriveDir: '' })
+    refreshCloud()
+    await onRefresh()
   }
 
   const dl = kernelInfo.downloadState
@@ -342,146 +317,70 @@ export function SettingsPage({
         </div>
       </div>
 
-      {/* Google Drive Cloud Storage Card */}
-      <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4 text-xs">
+      {/* Cloud Drive Folder Card */}
+      <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-3.5 text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-base font-semibold text-zinc-100">
             <Cloud className="w-5 h-5 text-sky-400" />
-            Google Drive 云盘
+            云盘（Google Drive 桌面版）
           </div>
           <span
             className={`px-2.5 py-1 rounded-full ${
-              drive?.connected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
+              cloud?.effective ? 'bg-emerald-500/15 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
             }`}
           >
-            {drive?.connected ? `已连接${drive.email ? '：' + drive.email : ''}` : '未连接'}
+            {cloud?.effective ? '已识别云盘目录' : '未识别到云盘'}
           </span>
         </div>
 
         <p className="text-zinc-400 leading-relaxed">
-          连接后，在「自动发布台」可直接浏览自己的 Drive 文件夹并选择视频/图片，软件会自动下载到本地缓存后再走原有发布流程。
-          授权在系统浏览器里完成，软件只申请<b className="text-zinc-300">只读</b>权限（drive.readonly），不会修改或删除你云盘里的任何文件。
+          电脑安装并登录「Google Drive 桌面版」后，云盘会出现在资源管理器里（如 <code>G:\</code>）。
+          发布台的「从云盘选择」会直接在该目录打开文件选择框，选中的文件按原路径使用，不会被复制、移动或删除。
+          也可以手动指定其他网盘目录（OneDrive、百度网盘同步文件夹等）。
         </p>
 
-        <details className="rounded-lg bg-zinc-950/60 border border-zinc-800 px-3.5 py-2.5 text-zinc-400">
-          <summary className="cursor-pointer text-zinc-300">如何获取 OAuth 客户端 ID / 密钥（只需配置一次）</summary>
-          <ol className="list-decimal pl-5 mt-2 space-y-1 leading-relaxed">
-            <li>
-              打开{' '}
-              <button
-                type="button"
-                onClick={() =>
-                  void window.matrixApi.openExternal('https://console.cloud.google.com/projectcreate')
-                }
-                className="text-sky-400 hover:underline cursor-pointer"
-              >
-                Google Cloud 控制台
-              </button>
-              ，新建一个项目。
-            </li>
-            <li>
-              在{' '}
-              <button
-                type="button"
-                onClick={() =>
-                  void window.matrixApi.openExternal(
-                    'https://console.cloud.google.com/apis/library/drive.googleapis.com'
-                  )
-                }
-                className="text-sky-400 hover:underline cursor-pointer"
-              >
-                API 库
-              </button>{' '}
-              搜索并启用「Google Drive API」。
-            </li>
-            <li>
-              「API 和服务 → OAuth 权限请求屏幕」：用户类型选「外部」，把<b>你自己的 Google 账号</b>添加为「测试用户」。
-            </li>
-            <li>
-              在{' '}
-              <button
-                type="button"
-                onClick={() =>
-                  void window.matrixApi.openExternal('https://console.cloud.google.com/apis/credentials')
-                }
-                className="text-sky-400 hover:underline cursor-pointer"
-              >
-                凭据
-              </button>{' '}
-              页面「创建凭据 → OAuth 客户端 ID」，应用类型选<b>「桌面应用」</b>，把客户端 ID 和密钥复制到下方。
-            </li>
-            <li className="text-amber-400/90">
-              注意：应用处于「测试」状态时 Google 授权 7 天后会过期，到期后重新点一次「连接」即可（发布到「正式版」可避免）。
-            </li>
-          </ol>
-        </details>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <input
-            value={driveClientId}
-            onChange={(e) => setDriveClientId(e.target.value)}
-            placeholder="OAuth 客户端 ID（xxxx.apps.googleusercontent.com）"
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-zinc-100 font-mono outline-none focus:border-sky-500"
-          />
-          <input
-            type="password"
-            value={driveSecret}
-            onChange={(e) => setDriveSecret(e.target.value)}
-            placeholder={drive?.configured ? '客户端密钥（已保存；如需更换请重新输入）' : 'OAuth 客户端密钥（GOCSPX-…）'}
-            className="bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-zinc-100 font-mono outline-none focus:border-sky-500"
-          />
+        <div className="rounded-lg bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 font-mono text-zinc-200 break-all">
+          {cloud?.effective ||
+            '未找到 Google Drive 盘符，请先安装登录桌面版，或点击下方「选择云盘文件夹」手动指定'}
         </div>
+
+        {cloud && cloud.detected.length > 0 && !cloud.configured && (
+          <div className="text-zinc-500">自动检测到：{cloud.detected.join('　')}</div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => void handleDriveSave()}
-            disabled={!driveClientId.trim() || !driveSecret.trim()}
-            className="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 cursor-pointer disabled:opacity-40"
+            onClick={() => void handleChooseCloudDir()}
+            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer"
           >
-            保存凭据
+            选择云盘文件夹
           </button>
-          <button
-            type="button"
-            onClick={() => void handleDriveConnect()}
-            disabled={!drive?.configured || driveBusy}
-            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
-          >
-            {driveBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {drive?.connected ? '重新授权' : '连接 Google Drive'}
-          </button>
-          {drive?.connected && (
+          {cloud?.configured && (
             <button
               type="button"
-              onClick={() => void handleDriveDisconnect()}
-              className="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-rose-300 cursor-pointer"
+              onClick={() => void handleResetCloudDir()}
+              className="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-zinc-200 cursor-pointer"
             >
-              断开连接
+              恢复自动检测
             </button>
           )}
-        </div>
-
-        {drive?.error && <div className="text-amber-400">{drive.error}</div>}
-
-        <div className="pt-1 border-t border-zinc-800 flex flex-wrap items-center gap-4 text-zinc-400">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={drive?.autoCleanCache !== false}
-              onChange={async (e) => setDrive(await window.matrixApi.driveSetAutoClean(e.target.checked))}
-              className="accent-sky-500"
-            />
-            <span className="text-zinc-200">发布完成后自动清理云盘下载缓存</span>
-          </label>
-          <span>当前缓存：{((drive?.cacheBytes || 0) / 1024 / 1024).toFixed(1)} MB</span>
           <button
             type="button"
-            onClick={() => void handleDriveClearCache()}
-            className="text-sky-400 hover:underline cursor-pointer"
+            onClick={() =>
+              void window.matrixApi.openExternal('https://www.google.com/drive/download/')
+            }
+            className="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-zinc-200 inline-flex items-center gap-1 cursor-pointer"
           >
-            立即清空缓存
+            下载 Google Drive 桌面版
+            <ExternalLink className="w-3.5 h-3.5" />
           </button>
         </div>
+
+        <p className="text-zinc-500 leading-relaxed">
+          提示：桌面版默认的「串流」模式下，文件在被读取时才会下载，发布大视频时上传会先等待下载。
+          想提速可在资源管理器里对素材文件夹右键 → 「Google Drive」→「脱机使用」。
+        </p>
       </div>
 
       {/* Security & Concurrency Card */}

@@ -1,0 +1,349 @@
+import { spawn, type ChildProcess } from 'child_process'
+import type { BrowserContext } from 'patchright'
+import type {
+  BrowserProfile,
+  CookieItem,
+  InlineProxy,
+  RuntimeProfileStatus
+} from '@shared/types'
+import type { LocalDatabase } from '../db'
+import type { KernelManager } from './kernel-manager'
+import type { ProxyBridgeManager } from './proxy-bridge'
+import { buildBrowserLaunchArgs } from './fingerprint'
+
+interface ActiveManualSession {
+  mode: 'running_manual'
+  proc: ChildProcess
+}
+
+interface ActiveAutomationSession {
+  mode: 'running_automation'
+  context: BrowserContext
+}
+
+type ActiveSession = ActiveManualSession | ActiveAutomationSession
+
+export class BrowserLauncher {
+  private sessions = new Map<string, ActiveSession>()
+  private onStatusChange?: () => void
+
+  constructor(
+    private readonly db: LocalDatabase,
+    private readonly kernelManager: KernelManager,
+    private readonly proxyBridge: ProxyBridgeManager,
+    onStatusChange?: () => void
+  ) {
+    this.onStatusChange = onStatusChange
+  }
+
+  getRuntimeStatus(profileId: string): RuntimeProfileStatus {
+    const s = this.sessions.get(profileId)
+    return s ? s.mode : 'stopped'
+  }
+
+  listProfilesWithRuntime(): BrowserProfile[] {
+    return this.db.listProfiles().map((p) => ({
+      ...p,
+      runtimeStatus: this.getRuntimeStatus(p.id)
+    }))
+  }
+
+  resolveUpstreamProxy(profile: BrowserProfile): InlineProxy | undefined {
+    if (profile.proxyMode === 'saved' && profile.proxyId) {
+      const saved = this.db.getProxy(profile.proxyId)
+      if (!saved) {
+        throw new Error(`环境「${profile.name}」关联的代理已被删除，请重新配置代理`)
+      }
+      return {
+        protocol: saved.protocol,
+        host: saved.host,
+        port: saved.port,
+        username: saved.username,
+        password: saved.password
+      }
+    }
+    if (profile.proxyMode === 'custom' && profile.customProxy) {
+      return profile.customProxy
+    }
+    return undefined
+  }
+
+  private async prepareEnvironment(profileId: string): Promise<{
+    profile: BrowserProfile
+    exePath: string
+    isFingerprintChromium: boolean
+    userDataDir: string
+    localProxyPort?: number
+  }> {
+    const profile = this.db.getProfile(profileId)
+    if (!profile) {
+      throw new Error('找不到指定的浏览器环境')
+    }
+
+    const settings = this.db.getSettings()
+    const kernel = this.kernelManager.getKernelInfo(settings)
+    if (!kernel.activeExecutablePath || kernel.activeEngine === 'none') {
+      throw new Error('未检测到可用的浏览器内核，请前往「内核与设置」页面下载反指纹内核或指定 Chrome 路径')
+    }
+
+    const upstream = this.resolveUpstreamProxy(profile)
+    let localProxyPort: number | undefined
+
+    if (upstream) {
+      if (settings.defaultCheckIpBeforeLaunch || profile.fingerprint.autoMatchIpLocale) {
+        const check = await this.proxyBridge.checkProxy(upstream)
+        if (!check.ok) {
+          throw new Error(
+            `代理连通性保护拦截：无法连接代理 ${upstream.host}:${upstream.port}（${check.error || '连接失败'}），已阻止直连启动以防真实 IP 泄漏`
+          )
+        }
+        this.db.recordProfileLaunchMeta(profile.id, {
+          exitIp: check.exitIp,
+          country: check.country,
+          timezone: check.timezone,
+          lang: check.lang,
+          acceptLang: check.acceptLang
+        })
+        if (profile.proxyMode === 'saved' && profile.proxyId) {
+          this.db.updateProxyCheck(profile.proxyId, {
+            status: 'ok',
+            lastExitIp: check.exitIp,
+            lastCountry: check.country,
+            lastCountryCode: check.countryCode,
+            lastTimezone: check.timezone,
+            lastLang: check.lang,
+            lastAcceptLang: check.acceptLang,
+            lastLatencyMs: check.latencyMs,
+            lastCheckedAt: new Date().toISOString()
+          })
+        }
+      } else {
+        this.db.recordProfileLaunchMeta(profile.id, {})
+      }
+
+      localProxyPort = await this.proxyBridge.ensureBridge(profile.id, upstream)
+    } else {
+      this.db.recordProfileLaunchMeta(profile.id, {})
+    }
+
+    const refreshedProfile = this.db.getProfile(profileId)!
+    const userDataDir = this.db.getProfileUserDataDir(profileId)
+
+    return {
+      profile: refreshedProfile,
+      exePath: kernel.activeExecutablePath,
+      isFingerprintChromium: kernel.activeEngine === 'fingerprint-chromium',
+      userDataDir,
+      localProxyPort
+    }
+  }
+
+  /**
+   * Mode A: Pure native process launch (ZERO WebDriver / ZERO CDP attachment).
+   * Used for initial manual account login ("log in once, persist forever") and daily browsing.
+   */
+  async launchManual(profileId: string): Promise<void> {
+    if (this.sessions.has(profileId)) {
+      throw new Error('该环境窗口已在运行中，请勿重复打开')
+    }
+
+    const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } =
+      await this.prepareEnvironment(profileId)
+
+    const args = buildBrowserLaunchArgs({
+      fingerprint: profile.fingerprint,
+      isFingerprintChromium,
+      localProxyPort,
+      userDataDir
+    })
+
+    const urls =
+      profile.fingerprint.startupUrls && profile.fingerprint.startupUrls.length > 0
+        ? profile.fingerprint.startupUrls
+        : ['https://www.google.com']
+
+    // On first launch open all configured startup URLs; subsequently open primary platform page
+    const launchUrls = !profile.lastOpenedAt ? urls : [urls[0]]
+
+    const proc = spawn(exePath, [...args, ...launchUrls], {
+      detached: false,
+      stdio: 'ignore'
+    })
+
+    this.sessions.set(profileId, { mode: 'running_manual', proc })
+    this.onStatusChange?.()
+
+    const cleanup = async (): Promise<void> => {
+      const cur = this.sessions.get(profileId)
+      if (cur && cur.mode === 'running_manual' && cur.proc === proc) {
+        this.sessions.delete(profileId)
+      }
+      await this.proxyBridge.stopBridge(profileId)
+      this.onStatusChange?.()
+    }
+
+    proc.once('exit', () => {
+      void cleanup()
+    })
+    proc.once('error', () => {
+      void cleanup()
+    })
+  }
+
+  /**
+   * Mode B: Stealth automation persistent context via Patchright (no Runtime.enable leak).
+   * Reuses the exact same userDataDir, C++ fingerprint seed, and proxy tunnel as Mode A.
+   */
+  async acquireAutomationContext(profileId: string): Promise<{
+    context: BrowserContext
+    profile: BrowserProfile
+    release: (keepOpen?: boolean) => Promise<void>
+  }> {
+    const active = this.sessions.get(profileId)
+    if (active) {
+      if (active.mode === 'running_manual') {
+        throw new Error(
+          '该环境当前处于手动打开状态，请先关闭该环境的手动浏览器窗口，以便自动化引擎安全接管其数据目录'
+        )
+      }
+      throw new Error('该环境正在执行另一个自动化任务')
+    }
+
+    const { profile, exePath, isFingerprintChromium, userDataDir, localProxyPort } =
+      await this.prepareEnvironment(profileId)
+
+    const args = buildBrowserLaunchArgs({
+      fingerprint: profile.fingerprint,
+      isFingerprintChromium,
+      localProxyPort
+      // userDataDir is passed directly as first arg to launchPersistentContext
+    })
+
+    const { chromium } = await import('patchright')
+
+    const context = await chromium.launchPersistentContext(userDataDir, {
+      executablePath: exePath,
+      headless: false, // Never use headless on YouTube / TikTok / Facebook
+      viewport: null, // Natural OS window geometry
+      locale: profile.fingerprint.language || 'en-US',
+      timezoneId: profile.fingerprint.timezone || 'America/New_York',
+      args,
+      ignoreDefaultArgs: ['--enable-automation']
+    })
+
+    this.sessions.set(profileId, { mode: 'running_automation', context })
+    this.onStatusChange?.()
+
+    let released = false
+    const release = async (keepOpen = false): Promise<void> => {
+      if (released) return
+      released = true
+      if (!keepOpen) {
+        try {
+          await context.close()
+        } catch {
+          // ignore close errors
+        }
+        this.sessions.delete(profileId)
+        await this.proxyBridge.stopBridge(profileId)
+        this.onStatusChange?.()
+      } else {
+        // Keep window open for user inspection until user closes all pages/browser
+        context.once('close', () => {
+          this.sessions.delete(profileId)
+          void this.proxyBridge.stopBridge(profileId)
+          this.onStatusChange?.()
+        })
+      }
+    }
+
+    context.once('close', () => {
+      if (this.sessions.get(profileId)?.mode === 'running_automation') {
+        this.sessions.delete(profileId)
+        void this.proxyBridge.stopBridge(profileId)
+        this.onStatusChange?.()
+      }
+    })
+
+    return { context, profile, release }
+  }
+
+  async stopProfile(profileId: string): Promise<void> {
+    const active = this.sessions.get(profileId)
+    if (!active) return
+
+    if (active.mode === 'running_manual') {
+      active.proc.kill()
+    } else {
+      try {
+        await active.context.close()
+      } catch {
+        // ignore
+      }
+    }
+    this.sessions.delete(profileId)
+    await this.proxyBridge.stopBridge(profileId)
+    this.onStatusChange?.()
+  }
+
+  async stopAll(): Promise<void> {
+    const ids = Array.from(this.sessions.keys())
+    await Promise.all(ids.map((id) => this.stopProfile(id)))
+    await this.proxyBridge.stopAll()
+  }
+
+  /**
+   * Import standard JSON cookies directly into a profile's persistent storage.
+   */
+  async importCookies(profileId: string, rawJson: string): Promise<number> {
+    const parsed = JSON.parse(rawJson)
+    if (!Array.isArray(parsed)) {
+      throw new Error('Cookie 格式须为 JSON 数组（兼容 Cookie-Editor / EditThisCookie 导出格式）')
+    }
+
+    const normalized = parsed
+      .filter((c: CookieItem) => c && c.name && c.domain)
+      .map((c: CookieItem) => {
+        const rawSameSite = String(c.sameSite || '').toLowerCase()
+        let sameSite: 'Strict' | 'Lax' | 'None' | undefined
+        if (rawSameSite === 'strict') sameSite = 'Strict'
+        else if (rawSameSite === 'lax') sameSite = 'Lax'
+        else if (rawSameSite === 'no_restriction' || rawSameSite === 'none') sameSite = 'None'
+
+        const exp = c.expires ?? c.expirationDate
+        return {
+          name: String(c.name),
+          value: String(c.value ?? ''),
+          domain: String(c.domain),
+          path: String(c.path || '/'),
+          expires: typeof exp === 'number' && exp > 0 ? Math.floor(exp) : -1,
+          httpOnly: Boolean(c.httpOnly),
+          secure: sameSite === 'None' ? true : Boolean(c.secure),
+          ...(sameSite ? { sameSite } : {})
+        }
+      })
+
+    if (normalized.length === 0) {
+      throw new Error('未找到有效的 Cookie 条目')
+    }
+
+    const { context, release } = await this.acquireAutomationContext(profileId)
+    try {
+      await context.addCookies(normalized)
+      this.db.updateProfile({ id: profileId, authStatus: 'logged_in' })
+      return normalized.length
+    } finally {
+      await release(false)
+    }
+  }
+
+  async exportCookies(profileId: string): Promise<string> {
+    const { context, release } = await this.acquireAutomationContext(profileId)
+    try {
+      const cookies = await context.cookies()
+      return JSON.stringify(cookies, null, 2)
+    } finally {
+      await release(false)
+    }
+  }
+}

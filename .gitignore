@@ -1,0 +1,7 @@
+node_modules/
+data/
+release-ota/
+*.log
+.DS_Store
+smoke-test.cjs
+smoke-result.txt

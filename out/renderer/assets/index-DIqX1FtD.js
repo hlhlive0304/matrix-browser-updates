@@ -14369,11 +14369,22 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$H = [
+const __iconNode$I = [
   ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
   ["path", { d: "M19 12H5", key: "x3x0zl" }]
 ];
-const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$H);
+const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$I);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$H = [
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
+];
+const ArrowRight = createLucideIcon("ArrowRight", __iconNode$H);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14381,10 +14392,12 @@ const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$H);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$G = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
+  ["path", { d: "M8 2v4", key: "1cmpym" }],
+  ["path", { d: "M16 2v4", key: "4m81vk" }],
+  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
+  ["path", { d: "M3 10h18", key: "8toen8" }]
 ];
-const ArrowRight = createLucideIcon("ArrowRight", __iconNode$G);
+const Calendar = createLucideIcon("Calendar", __iconNode$G);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14392,12 +14405,11 @@ const ArrowRight = createLucideIcon("ArrowRight", __iconNode$G);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$F = [
-  ["path", { d: "M8 2v4", key: "1cmpym" }],
-  ["path", { d: "M16 2v4", key: "4m81vk" }],
-  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
-  ["path", { d: "M3 10h18", key: "8toen8" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
+  ["path", { d: "M12 16V8", key: "1sbj14" }]
 ];
-const Calendar = createLucideIcon("Calendar", __iconNode$F);
+const CircleArrowUp = createLucideIcon("CircleArrowUp", __iconNode$F);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14406,10 +14418,9 @@ const Calendar = createLucideIcon("Calendar", __iconNode$F);
  */
 const __iconNode$E = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m16 12-4-4-4 4", key: "177agl" }],
-  ["path", { d: "M12 16V8", key: "1sbj14" }]
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const CircleArrowUp = createLucideIcon("CircleArrowUp", __iconNode$E);
+const CircleCheck = createLucideIcon("CircleCheck", __iconNode$E);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14418,9 +14429,10 @@ const CircleArrowUp = createLucideIcon("CircleArrowUp", __iconNode$E);
  */
 const __iconNode$D = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["path", { d: "m15 9-6 6", key: "1uzhvr" }],
+  ["path", { d: "m9 9 6 6", key: "z0biqf" }]
 ];
-const CircleCheck = createLucideIcon("CircleCheck", __iconNode$D);
+const CircleX = createLucideIcon("CircleX", __iconNode$D);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14428,18 +14440,6 @@ const CircleCheck = createLucideIcon("CircleCheck", __iconNode$D);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$C = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m15 9-6 6", key: "1uzhvr" }],
-  ["path", { d: "m9 9 6 6", key: "z0biqf" }]
-];
-const CircleX = createLucideIcon("CircleX", __iconNode$C);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$B = [
   [
     "path",
     { d: "M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z", key: "1tn4o7" }
@@ -14448,7 +14448,18 @@ const __iconNode$B = [
   ["path", { d: "m12.4 3.4 3.1 4", key: "6hsd6n" }],
   ["path", { d: "M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z", key: "ltgou9" }]
 ];
-const Clapperboard = createLucideIcon("Clapperboard", __iconNode$B);
+const Clapperboard = createLucideIcon("Clapperboard", __iconNode$C);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$B = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+];
+const Clock = createLucideIcon("Clock", __iconNode$B);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14456,10 +14467,9 @@ const Clapperboard = createLucideIcon("Clapperboard", __iconNode$B);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$A = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+  ["path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", key: "p7xjir" }]
 ];
-const Clock = createLucideIcon("Clock", __iconNode$A);
+const Cloud = createLucideIcon("Cloud", __iconNode$A);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14467,16 +14477,6 @@ const Clock = createLucideIcon("Clock", __iconNode$A);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$z = [
-  ["path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z", key: "p7xjir" }]
-];
-const Cloud = createLucideIcon("Cloud", __iconNode$z);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$y = [
   ["path", { d: "M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5", key: "laymnq" }],
   ["path", { d: "M8.5 8.5v.01", key: "ue8clq" }],
   ["path", { d: "M16 15.5v.01", key: "14dtrp" }],
@@ -14484,14 +14484,14 @@ const __iconNode$y = [
   ["path", { d: "M11 17v.01", key: "1hyl5a" }],
   ["path", { d: "M7 14v.01", key: "uct60s" }]
 ];
-const Cookie = createLucideIcon("Cookie", __iconNode$y);
+const Cookie = createLucideIcon("Cookie", __iconNode$z);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$x = [
+const __iconNode$y = [
   ["rect", { width: "16", height: "16", x: "4", y: "4", rx: "2", key: "14l7u7" }],
   ["rect", { width: "6", height: "6", x: "9", y: "9", rx: "1", key: "5aljv4" }],
   ["path", { d: "M15 2v2", key: "13l42r" }],
@@ -14503,7 +14503,19 @@ const __iconNode$x = [
   ["path", { d: "M9 2v2", key: "165o2o" }],
   ["path", { d: "M9 20v2", key: "i2bqo8" }]
 ];
-const Cpu = createLucideIcon("Cpu", __iconNode$x);
+const Cpu = createLucideIcon("Cpu", __iconNode$y);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$x = [
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
+  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
+];
+const Download = createLucideIcon("Download", __iconNode$x);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14511,11 +14523,11 @@ const Cpu = createLucideIcon("Cpu", __iconNode$x);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$w = [
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
-  ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ];
-const Download = createLucideIcon("Download", __iconNode$w);
+const ExternalLink = createLucideIcon("ExternalLink", __iconNode$w);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -14523,18 +14535,6 @@ const Download = createLucideIcon("Download", __iconNode$w);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$v = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("ExternalLink", __iconNode$v);
-/**
- * @license lucide-react v0.479.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$u = [
   ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
   ["path", { d: "M7 3v18", key: "bbkbws" }],
   ["path", { d: "M3 7.5h4", key: "zfgn84" }],
@@ -14544,7 +14544,23 @@ const __iconNode$u = [
   ["path", { d: "M17 7.5h4", key: "myr1c1" }],
   ["path", { d: "M17 16.5h4", key: "go4c1d" }]
 ];
-const Film = createLucideIcon("Film", __iconNode$u);
+const Film = createLucideIcon("Film", __iconNode$v);
+/**
+ * @license lucide-react v0.479.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$u = [
+  [
+    "path",
+    {
+      d: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z",
+      key: "96xj49"
+    }
+  ]
+];
+const Flame = createLucideIcon("Flame", __iconNode$u);
 /**
  * @license lucide-react v0.479.0 - ISC
  *
@@ -16301,6 +16317,200 @@ function buildYd126ExtractorScript(maxEpisodes = 8) {
     };
   })();`;
 }
+function buildCommissionFilterScript(minRate) {
+  if (minRate === null || minRate <= 0) {
+    return `(function() {
+      window.__mxMinCommission = 0;
+      if (window.__mxCommObs) {
+        window.__mxCommObs.disconnect();
+        window.__mxCommObs = null;
+      }
+      const bar = document.getElementById('__mx_comm_bar');
+      if (bar) bar.remove();
+      document.querySelectorAll('[data-mx-card-hidden]').forEach(el => {
+        el.style.display = '';
+        el.removeAttribute('data-mx-card-hidden');
+      });
+      document.querySelectorAll('[data-mx-card-matched]').forEach(el => {
+        el.style.outline = '';
+        el.style.boxShadow = '';
+        el.removeAttribute('data-mx-card-matched');
+      });
+      return { ok: true, cleared: true };
+    })();`;
+  }
+  return `(async function() {
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const MIN_RATE = ${Number(minRate)};
+    window.__mxMinCommission = MIN_RATE;
+
+    // Ensure user is on the hall home page first
+    if (!location.pathname.includes('/abroad/home')) {
+      location.href = 'https://haiwai.yd126.com/h5/next/abroad/home';
+      return { ok: true, redirecting: true, matched: 0, scanned: 0 };
+    }
+
+    function findDramaCards() {
+      const byClass = Array.from(document.querySelectorAll('div.lswqcl8'));
+      if (byClass.length > 0) return byClass;
+      // Semantic fallback: find cards containing both "分佣比例" and "去推广赚钱"
+      const btns = Array.from(document.querySelectorAll('main div, main button')).filter(
+        el => el.childElementCount === 0 && (el.textContent || '').trim() === '去推广赚钱'
+      );
+      const cards = [];
+      for (const b of btns) {
+        let cur = b.parentElement;
+        while (cur && cur.tagName !== 'MAIN') {
+          if ((cur.innerText || '').includes('分佣比例')) {
+            cards.push(cur);
+            break;
+          }
+          cur = cur.parentElement;
+        }
+      }
+      return Array.from(new Set(cards));
+    }
+
+    function parseCardRate(card) {
+      const m = (card.innerText || '').match(/分佣比例[：:\\s]*([\\d.]+)\\s*%/);
+      return m ? parseFloat(m[1]) : 0;
+    }
+
+    function applyFilterOnce() {
+      const cards = findDramaCards();
+      let matched = 0;
+      let maxSeen = 0;
+
+      for (const card of cards) {
+        const rate = parseCardRate(card);
+        if (rate > maxSeen) maxSeen = rate;
+
+        if (window.__mxMinCommission > 0 && rate < window.__mxMinCommission) {
+          card.style.display = 'none';
+          card.setAttribute('data-mx-card-hidden', '1');
+          card.removeAttribute('data-mx-card-matched');
+        } else {
+          card.style.display = '';
+          card.removeAttribute('data-mx-card-hidden');
+          if (window.__mxMinCommission > 0 && rate >= window.__mxMinCommission) {
+            matched++;
+            card.setAttribute('data-mx-card-matched', '1');
+            card.style.outline = '2px solid #f59e0b';
+            card.style.boxShadow = '0 0 18px rgba(245, 158, 11, 0.28)';
+            card.style.borderRadius = '12px';
+            const badge = card.querySelector('div.c12fbf70');
+            if (badge) {
+              badge.style.background = 'linear-gradient(90deg, #d97706, #ea580c)';
+              badge.style.color = '#fff';
+              badge.style.fontWeight = '700';
+            }
+          }
+        }
+      }
+      renderTopHelperBar(matched, cards.length, maxSeen);
+      return { matched, total: cards.length, maxSeen };
+    }
+
+    function clickTheaterByName(name) {
+      const candidates = Array.from(document.querySelectorAll('main span, main div')).filter(
+        el => el.childElementCount === 0 && (el.textContent || '').trim().toLowerCase() === name.toLowerCase()
+      );
+      for (const el of candidates) {
+        const clickable = el.closest('div[class]') || el;
+        const rect = clickable.getBoundingClientRect();
+        if (rect.top > 80 && rect.top < 560) {
+          clickable.click();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function renderTopHelperBar(matched, total, maxSeen) {
+      if (!window.__mxMinCommission) return;
+      let bar = document.getElementById('__mx_comm_bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = '__mx_comm_bar';
+        bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:linear-gradient(90deg,#78350f,#9a3412);color:#fef3c7;padding:9px 16px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(251,191,36,0.4);box-shadow:0 4px 16px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;';
+        document.body.prepend(bar);
+      }
+
+      bar.innerHTML = '';
+      const left = document.createElement('div');
+      left.innerHTML = '🔥 <b>高佣金筛选生效中 (≥ ' + window.__mxMinCommission + '%)</b>：当前页筛出 <b style="color:#fde047;font-size:14px">' + matched + '</b> / ' + total + ' 部短剧' + (matched === 0 && total > 0 ? '（当前剧场本页最高 ' + maxSeen + '%，请点右侧高佣剧场切换）' : '');
+
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+
+      const highTheaters = ['DreameShort', 'KalosTV', '全部'];
+      highTheaters.forEach(th => {
+        const btn = document.createElement('button');
+        btn.textContent = th === '全部' ? '切回全部剧场' : ('直达 ' + th + ' (高佣)');
+        btn.style.cssText = 'background:rgba(254,243,199,0.18);border:1px solid rgba(253,224,71,0.45);color:#fef08a;padding:3px 9px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;';
+        btn.onclick = async () => {
+          clickTheaterByName(th);
+          await sleep(900);
+          applyFilterOnce();
+        };
+        right.appendChild(btn);
+      });
+
+      const closeBtn = document.createElement('button');
+      closeBtn.textContent = '✕ 关闭筛选';
+      closeBtn.style.cssText = 'background:#18181b;border:1px solid #52525b;color:#e4e4e7;padding:3px 9px;border-radius:6px;cursor:pointer;font-size:11px;margin-left:4px;';
+      closeBtn.onclick = () => {
+        window.__mxMinCommission = 0;
+        if (window.__mxCommObs) { window.__mxCommObs.disconnect(); window.__mxCommObs = null; }
+        bar.remove();
+        document.querySelectorAll('[data-mx-card-hidden]').forEach(el => { el.style.display = ''; el.removeAttribute('data-mx-card-hidden'); });
+        document.querySelectorAll('[data-mx-card-matched]').forEach(el => { el.style.outline = ''; el.style.boxShadow = ''; el.removeAttribute('data-mx-card-matched'); });
+      };
+      right.appendChild(closeBtn);
+
+      bar.appendChild(left);
+      bar.appendChild(right);
+    }
+
+    if (window.__mxCommObs) window.__mxCommObs.disconnect();
+    window.__mxCommObs = new MutationObserver(() => {
+      if (!window.__mxMinCommission) return;
+      if (window.__mxCommTimer) clearTimeout(window.__mxCommTimer);
+      window.__mxCommTimer = setTimeout(() => {
+        if (window.__mxMinCommission && location.pathname.includes('/abroad/home')) {
+          applyFilterOnce();
+        }
+      }, 250);
+    });
+    window.__mxCommObs.observe(document.body, { childList: true, subtree: true });
+
+    let stats = applyFilterOnce();
+
+    // Smart auto-jump: if current selected theater/page has 0 dramas >= minRate,
+    // automatically probe known high-commission theaters (DreameShort -> KalosTV) or next pages!
+    if (stats.matched === 0) {
+      for (const candidateTheater of ['DreameShort', 'KalosTV']) {
+        if (clickTheaterByName(candidateTheater)) {
+          await sleep(1100);
+          stats = applyFilterOnce();
+          if (stats.matched > 0) {
+            return { ok: true, autoSwitchedTheater: candidateTheater, ...stats };
+          }
+        }
+      }
+      // Also try scanning up to 3 pagination pages if still 0
+      for (let p = 0; p < 3 && stats.matched === 0; p++) {
+        const nextBtn = document.querySelector('.ant-pagination-next button:not([disabled])');
+        if (!nextBtn) break;
+        nextBtn.click();
+        await sleep(1000);
+        stats = applyFilterOnce();
+      }
+    }
+
+    return { ok: true, ...stats };
+  })();`;
+}
 const HALL_HOME_URL = "https://haiwai.yd126.com/h5/next/abroad/home";
 const ACCOUNT_BIND_URL = "https://haiwai.yd126.com/h5/next/abroad/account";
 function DramaHallPage({
@@ -16314,6 +16524,9 @@ function DramaHallPage({
   const [extracting, setExtracting] = reactExports.useState(false);
   const [lastDrama, setLastDrama] = reactExports.useState(null);
   const [progress, setProgress] = reactExports.useState(null);
+  const [minCommission, setMinCommission] = reactExports.useState(60);
+  const [commissionFilterActive, setCommissionFilterActive] = reactExports.useState(false);
+  const [filteringBusy, setFilteringBusy] = reactExports.useState(false);
   const [enableDeduplication, setEnableDeduplication] = reactExports.useState(true);
   const [hideTitleOnTikTok, setHideTitleOnTikTok] = reactExports.useState(true);
   const [shortCutMaxSeconds, setShortCutMaxSeconds] = reactExports.useState(135);
@@ -16372,6 +16585,44 @@ function DramaHallPage({
       localStorage.setItem("mx_auto_drama_profiles", JSON.stringify(Array.from(next)));
       return next;
     });
+  };
+  const handleApplyCommissionFilter = async (rate) => {
+    const wv = webviewRef.current;
+    if (!wv) return;
+    setFilteringBusy(true);
+    try {
+      const res = await wv.executeJavaScript(
+        buildCommissionFilterScript(rate),
+        true
+      );
+      if (rate === null) {
+        setCommissionFilterActive(false);
+        notify("info", "已关闭高佣金筛选，恢复显示全部短剧");
+        return;
+      }
+      setCommissionFilterActive(true);
+      if (res?.redirecting) {
+        setTimeout(() => {
+          void handleApplyCommissionFilter(rate);
+        }, 1500);
+        return;
+      }
+      if (res?.matched && res.matched > 0) {
+        notify(
+          "success",
+          res.autoSwitchedTheater ? `已自动为你定位到高佣剧场「${res.autoSwitchedTheater}」，筛出 ${res.matched} 部 ≥${rate}% 高佣金短剧（最高 ${res.maxSeen}%）！` : `筛选成功：本页找到 ${res.matched} 部 ≥${rate}% 高佣金短剧！`
+        );
+      } else {
+        notify(
+          "info",
+          `当前所选条件下未发现 ≥${rate}% 的剧目（最高 ${res?.maxSeen || 0}%），可尝试调低比例或点击页内高佣剧场按钮`
+        );
+      }
+    } catch (err) {
+      notify("error", err instanceof Error ? err.message : String(err));
+    } finally {
+      setFilteringBusy(false);
+    }
   };
   const handleOneClickRun = async () => {
     const validTargets = Array.from(selectedProfileIds).map((pid) => profiles.find((p) => p.id === pid)).filter((p) => Boolean(p)).map((prof) => ({
@@ -16499,13 +16750,49 @@ function DramaHallPage({
             {
               title: "发新剧场前建议先报备社媒账号防版权误伤",
               onClick: () => void webviewRef.current?.loadURL(ACCOUNT_BIND_URL),
-              className: "px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center gap-1 cursor-pointer",
+              className: "px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center gap-1 cursor-pointer shrink-0",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldAlert, { className: "w-3 h-3" }),
-                "账号报备(报白)"
+                "账号报备"
               ]
             }
           ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2 py-0.5 shrink-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Flame, { className: "w-3.5 h-3.5 text-amber-400" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] text-amber-200", children: "佣金≥" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                type: "number",
+                min: 10,
+                max: 95,
+                value: minCommission,
+                onChange: (e) => setMinCommission(Number(e.target.value) || 60),
+                className: "w-10 bg-zinc-950 border border-amber-500/30 rounded px-1 py-0.5 text-center font-mono text-[11px] text-amber-200 outline-none"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] text-amber-200", children: "%" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                disabled: filteringBusy,
+                onClick: () => void handleApplyCommissionFilter(minCommission),
+                className: "ml-1 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-[11px] cursor-pointer",
+                children: filteringBusy ? "扫描中..." : "筛选高佣"
+              }
+            ),
+            commissionFilterActive && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                title: "取消高佣筛选",
+                onClick: () => void handleApplyCommissionFilter(null),
+                className: "p-0.5 rounded hover:bg-zinc-800 text-amber-300 cursor-pointer",
+                children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-3 h-3" })
+              }
+            )
+          ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1 font-mono text-[11px] text-zinc-400 truncate", children: currentUrl })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 min-h-0 bg-white", children: React.createElement("webview", {

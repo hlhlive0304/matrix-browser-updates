@@ -11,7 +11,9 @@ import {
   FolderOpen,
   CheckCircle2,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  Flame,
+  X
 } from 'lucide-react'
 import type {
   BrowserProfile,
@@ -19,7 +21,10 @@ import type {
   ExtractedDramaInfo,
   PlatformDescriptor
 } from '@shared/types'
-import { buildYd126ExtractorScript } from '@shared/yd126-extractor'
+import {
+  buildCommissionFilterScript,
+  buildYd126ExtractorScript
+} from '@shared/yd126-extractor'
 import type { ToastMessage } from '../App'
 
 interface WebviewElement extends HTMLElement {
@@ -54,6 +59,9 @@ export function DramaHallPage({
   const [extracting, setExtracting] = useState(false)
   const [lastDrama, setLastDrama] = useState<ExtractedDramaInfo | null>(null)
   const [progress, setProgress] = useState<DramaPipelineProgress | null>(null)
+  const [minCommission, setMinCommission] = useState<number>(60)
+  const [commissionFilterActive, setCommissionFilterActive] = useState(false)
+  const [filteringBusy, setFilteringBusy] = useState(false)
 
   // Pipeline Settings
   const [enableDeduplication, setEnableDeduplication] = useState(true)
@@ -126,6 +134,57 @@ export function DramaHallPage({
       localStorage.setItem('mx_auto_drama_profiles', JSON.stringify(Array.from(next)))
       return next
     })
+  }
+
+  const handleApplyCommissionFilter = async (rate: number | null): Promise<void> => {
+    const wv = webviewRef.current
+    if (!wv) return
+    setFilteringBusy(true)
+    try {
+      const res = (await wv.executeJavaScript(
+        buildCommissionFilterScript(rate),
+        true
+      )) as {
+        ok?: boolean
+        cleared?: boolean
+        redirecting?: boolean
+        matched?: number
+        maxSeen?: number
+        autoSwitchedTheater?: string
+      }
+
+      if (rate === null) {
+        setCommissionFilterActive(false)
+        notify('info', '已关闭高佣金筛选，恢复显示全部短剧')
+        return
+      }
+
+      setCommissionFilterActive(true)
+      if (res?.redirecting) {
+        setTimeout(() => {
+          void handleApplyCommissionFilter(rate)
+        }, 1500)
+        return
+      }
+
+      if (res?.matched && res.matched > 0) {
+        notify(
+          'success',
+          res.autoSwitchedTheater
+            ? `已自动为你定位到高佣剧场「${res.autoSwitchedTheater}」，筛出 ${res.matched} 部 ≥${rate}% 高佣金短剧（最高 ${res.maxSeen}%）！`
+            : `筛选成功：本页找到 ${res.matched} 部 ≥${rate}% 高佣金短剧！`
+        )
+      } else {
+        notify(
+          'info',
+          `当前所选条件下未发现 ≥${rate}% 的剧目（最高 ${res?.maxSeen || 0}%），可尝试调低比例或点击页内高佣剧场按钮`
+        )
+      }
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : String(err))
+    } finally {
+      setFilteringBusy(false)
+    }
   }
 
   const handleOneClickRun = async (): Promise<void> => {
@@ -272,11 +331,45 @@ export function DramaHallPage({
             <button
               title="发新剧场前建议先报备社媒账号防版权误伤"
               onClick={() => void webviewRef.current?.loadURL(ACCOUNT_BIND_URL)}
-              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center gap-1 cursor-pointer shrink-0"
             >
               <ShieldAlert className="w-3 h-3" />
-              账号报备(报白)
+              账号报备
             </button>
+
+            {/* High-Commission >=60% One-Click Filter */}
+            <div className="flex items-center gap-1 bg-amber-950/40 border border-amber-500/40 rounded-lg px-2 py-0.5 shrink-0">
+              <Flame className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-[11px] text-amber-200">佣金≥</span>
+              <input
+                type="number"
+                min={10}
+                max={95}
+                value={minCommission}
+                onChange={(e) => setMinCommission(Number(e.target.value) || 60)}
+                className="w-10 bg-zinc-950 border border-amber-500/30 rounded px-1 py-0.5 text-center font-mono text-[11px] text-amber-200 outline-none"
+              />
+              <span className="text-[11px] text-amber-200">%</span>
+              <button
+                type="button"
+                disabled={filteringBusy}
+                onClick={() => void handleApplyCommissionFilter(minCommission)}
+                className="ml-1 px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-[11px] cursor-pointer"
+              >
+                {filteringBusy ? '扫描中...' : '筛选高佣'}
+              </button>
+              {commissionFilterActive && (
+                <button
+                  type="button"
+                  title="取消高佣筛选"
+                  onClick={() => void handleApplyCommissionFilter(null)}
+                  className="p-0.5 rounded hover:bg-zinc-800 text-amber-300 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
             <div className="flex-1 bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1 font-mono text-[11px] text-zinc-400 truncate">
               {currentUrl}
             </div>

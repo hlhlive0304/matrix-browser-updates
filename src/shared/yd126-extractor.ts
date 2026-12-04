@@ -229,3 +229,206 @@ export function buildYd126ExtractorScript(maxEpisodes = 8): string {
     };
   })();`
 }
+
+/**
+ * Inject or clear live high-commission drama filter inside `haiwai.yd126.com/h5/next/abroad/home`.
+ * - Hides all drama cards whose `分佣比例` is below `minRate` (e.g., 60%);
+ * - Highlights matching cards (>= minRate) with a gold badge;
+ * - If current page has 0 matching cards, automatically switches to high-commission theaters
+ *   (e.g., DreameShort / KalosTV at 64.8%) or scans pages, and renders a quick theater switcher bar!
+ */
+export function buildCommissionFilterScript(minRate: number | null): string {
+  if (minRate === null || minRate <= 0) {
+    return `(function() {
+      window.__mxMinCommission = 0;
+      if (window.__mxCommObs) {
+        window.__mxCommObs.disconnect();
+        window.__mxCommObs = null;
+      }
+      const bar = document.getElementById('__mx_comm_bar');
+      if (bar) bar.remove();
+      document.querySelectorAll('[data-mx-card-hidden]').forEach(el => {
+        el.style.display = '';
+        el.removeAttribute('data-mx-card-hidden');
+      });
+      document.querySelectorAll('[data-mx-card-matched]').forEach(el => {
+        el.style.outline = '';
+        el.style.boxShadow = '';
+        el.removeAttribute('data-mx-card-matched');
+      });
+      return { ok: true, cleared: true };
+    })();`
+  }
+
+  return `(async function() {
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const MIN_RATE = ${Number(minRate)};
+    window.__mxMinCommission = MIN_RATE;
+
+    // Ensure user is on the hall home page first
+    if (!location.pathname.includes('/abroad/home')) {
+      location.href = 'https://haiwai.yd126.com/h5/next/abroad/home';
+      return { ok: true, redirecting: true, matched: 0, scanned: 0 };
+    }
+
+    function findDramaCards() {
+      const byClass = Array.from(document.querySelectorAll('div.lswqcl8'));
+      if (byClass.length > 0) return byClass;
+      // Semantic fallback: find cards containing both "分佣比例" and "去推广赚钱"
+      const btns = Array.from(document.querySelectorAll('main div, main button')).filter(
+        el => el.childElementCount === 0 && (el.textContent || '').trim() === '去推广赚钱'
+      );
+      const cards = [];
+      for (const b of btns) {
+        let cur = b.parentElement;
+        while (cur && cur.tagName !== 'MAIN') {
+          if ((cur.innerText || '').includes('分佣比例')) {
+            cards.push(cur);
+            break;
+          }
+          cur = cur.parentElement;
+        }
+      }
+      return Array.from(new Set(cards));
+    }
+
+    function parseCardRate(card) {
+      const m = (card.innerText || '').match(/分佣比例[：:\\s]*([\\d.]+)\\s*%/);
+      return m ? parseFloat(m[1]) : 0;
+    }
+
+    function applyFilterOnce() {
+      const cards = findDramaCards();
+      let matched = 0;
+      let maxSeen = 0;
+
+      for (const card of cards) {
+        const rate = parseCardRate(card);
+        if (rate > maxSeen) maxSeen = rate;
+
+        if (window.__mxMinCommission > 0 && rate < window.__mxMinCommission) {
+          card.style.display = 'none';
+          card.setAttribute('data-mx-card-hidden', '1');
+          card.removeAttribute('data-mx-card-matched');
+        } else {
+          card.style.display = '';
+          card.removeAttribute('data-mx-card-hidden');
+          if (window.__mxMinCommission > 0 && rate >= window.__mxMinCommission) {
+            matched++;
+            card.setAttribute('data-mx-card-matched', '1');
+            card.style.outline = '2px solid #f59e0b';
+            card.style.boxShadow = '0 0 18px rgba(245, 158, 11, 0.28)';
+            card.style.borderRadius = '12px';
+            const badge = card.querySelector('div.c12fbf70');
+            if (badge) {
+              badge.style.background = 'linear-gradient(90deg, #d97706, #ea580c)';
+              badge.style.color = '#fff';
+              badge.style.fontWeight = '700';
+            }
+          }
+        }
+      }
+      renderTopHelperBar(matched, cards.length, maxSeen);
+      return { matched, total: cards.length, maxSeen };
+    }
+
+    function clickTheaterByName(name) {
+      const candidates = Array.from(document.querySelectorAll('main span, main div')).filter(
+        el => el.childElementCount === 0 && (el.textContent || '').trim().toLowerCase() === name.toLowerCase()
+      );
+      for (const el of candidates) {
+        const clickable = el.closest('div[class]') || el;
+        const rect = clickable.getBoundingClientRect();
+        if (rect.top > 80 && rect.top < 560) {
+          clickable.click();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function renderTopHelperBar(matched, total, maxSeen) {
+      if (!window.__mxMinCommission) return;
+      let bar = document.getElementById('__mx_comm_bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = '__mx_comm_bar';
+        bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:linear-gradient(90deg,#78350f,#9a3412);color:#fef3c7;padding:9px 16px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(251,191,36,0.4);box-shadow:0 4px 16px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;';
+        document.body.prepend(bar);
+      }
+
+      bar.innerHTML = '';
+      const left = document.createElement('div');
+      left.innerHTML = '🔥 <b>高佣金筛选生效中 (≥ ' + window.__mxMinCommission + '%)</b>：当前页筛出 <b style="color:#fde047;font-size:14px">' + matched + '</b> / ' + total + ' 部短剧' + (matched === 0 && total > 0 ? '（当前剧场本页最高 ' + maxSeen + '%，请点右侧高佣剧场切换）' : '');
+
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+
+      const highTheaters = ['DreameShort', 'KalosTV', '全部'];
+      highTheaters.forEach(th => {
+        const btn = document.createElement('button');
+        btn.textContent = th === '全部' ? '切回全部剧场' : ('直达 ' + th + ' (高佣)');
+        btn.style.cssText = 'background:rgba(254,243,199,0.18);border:1px solid rgba(253,224,71,0.45);color:#fef08a;padding:3px 9px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;';
+        btn.onclick = async () => {
+          clickTheaterByName(th);
+          await sleep(900);
+          applyFilterOnce();
+        };
+        right.appendChild(btn);
+      });
+
+      const closeBtn = document.createElement('button');
+      closeBtn.textContent = '✕ 关闭筛选';
+      closeBtn.style.cssText = 'background:#18181b;border:1px solid #52525b;color:#e4e4e7;padding:3px 9px;border-radius:6px;cursor:pointer;font-size:11px;margin-left:4px;';
+      closeBtn.onclick = () => {
+        window.__mxMinCommission = 0;
+        if (window.__mxCommObs) { window.__mxCommObs.disconnect(); window.__mxCommObs = null; }
+        bar.remove();
+        document.querySelectorAll('[data-mx-card-hidden]').forEach(el => { el.style.display = ''; el.removeAttribute('data-mx-card-hidden'); });
+        document.querySelectorAll('[data-mx-card-matched]').forEach(el => { el.style.outline = ''; el.style.boxShadow = ''; el.removeAttribute('data-mx-card-matched'); });
+      };
+      right.appendChild(closeBtn);
+
+      bar.appendChild(left);
+      bar.appendChild(right);
+    }
+
+    if (window.__mxCommObs) window.__mxCommObs.disconnect();
+    window.__mxCommObs = new MutationObserver(() => {
+      if (!window.__mxMinCommission) return;
+      if (window.__mxCommTimer) clearTimeout(window.__mxCommTimer);
+      window.__mxCommTimer = setTimeout(() => {
+        if (window.__mxMinCommission && location.pathname.includes('/abroad/home')) {
+          applyFilterOnce();
+        }
+      }, 250);
+    });
+    window.__mxCommObs.observe(document.body, { childList: true, subtree: true });
+
+    let stats = applyFilterOnce();
+
+    // Smart auto-jump: if current selected theater/page has 0 dramas >= minRate,
+    // automatically probe known high-commission theaters (DreameShort -> KalosTV) or next pages!
+    if (stats.matched === 0) {
+      for (const candidateTheater of ['DreameShort', 'KalosTV']) {
+        if (clickTheaterByName(candidateTheater)) {
+          await sleep(1100);
+          stats = applyFilterOnce();
+          if (stats.matched > 0) {
+            return { ok: true, autoSwitchedTheater: candidateTheater, ...stats };
+          }
+        }
+      }
+      // Also try scanning up to 3 pagination pages if still 0
+      for (let p = 0; p < 3 && stats.matched === 0; p++) {
+        const nextBtn = document.querySelector('.ant-pagination-next button:not([disabled])');
+        if (!nextBtn) break;
+        nextBtn.click();
+        await sleep(1000);
+        stats = applyFilterOnce();
+      }
+    }
+
+    return { ok: true, ...stats };
+  })();`
+}

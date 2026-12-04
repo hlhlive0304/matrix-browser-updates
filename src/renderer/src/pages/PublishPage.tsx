@@ -45,8 +45,8 @@ export function PublishPage({
   const [scheduledAt, setScheduledAt] = useState('')
 
   // Selected target profile IDs + target platform per profile
-  const [selectedProfileIds, setSelectedProfileIds] = useState<Set<string>>(new Set())
-  const [overridePlatforms, setOverridePlatforms] = useState<Record<string, string>>({})
+  // selection key = "<profileId>|<platformId>" so that ONE environment can publish to several platforms
+  const [selectedTargets, setSelectedTargets] = useState<Set<string>>(new Set())
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [submitting, setSubmitting] = useState(false)
 
@@ -98,16 +98,29 @@ export function PublishPage({
 
   const visibleProfiles = useMemo(() => {
     return profiles.filter((p) => {
-      if (platformFilter !== 'all' && p.platform !== platformFilter) return false
-      return true
+      if (platformFilter === 'all') return true
+      return (
+        p.platform === platformFilter ||
+        p.platform === 'multi' ||
+        (p.detectedPlatforms || []).includes(platformFilter)
+      )
     })
   }, [profiles, platformFilter])
 
-  const resolveTargetPlatform = (profile: BrowserProfile): string => {
-    if (overridePlatforms[profile.id]) return overridePlatforms[profile.id]
-    if (platforms.some((pl) => pl.id === profile.platform)) return profile.platform
-    return eligiblePlatforms[0]?.id || 'youtube'
+  /** Platforms this environment should publish to by default: auto-detected logged-in ones */
+  const defaultPlatformsFor = (profile: BrowserProfile): string[] => {
+    const eligibleIds = eligiblePlatforms.map((pl) => pl.id)
+    const detected = (profile.detectedPlatforms || []).filter((id) => eligibleIds.includes(id))
+    if (detected.length > 0) return detected
+    if (eligibleIds.includes(profile.platform)) return [profile.platform]
+    return eligibleIds.slice(0, 1)
   }
+
+  const targetKey = (pid: string, plat: string): string => `58900|`
+  const selectedProfileCount = useMemo(
+    () => new Set(Array.from(selectedTargets).map((k) => k.split('|')[0])).size,
+    [selectedTargets]
+  )
 
   const handlePickMedia = async (fromCloud = false): Promise<void> => {
     const kind = contentType === 'image_text' ? 'images' : 'video'
@@ -160,11 +173,26 @@ export function PublishPage({
     }
   }
 
-  const toggleProfile = (id: string): void => {
-    setSelectedProfileIds((prev) => {
+  /** Click an environment row: select its detected platforms, or clear it if anything is already selected */
+  const toggleProfile = (profile: BrowserProfile): void => {
+    setSelectedTargets((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      const mine = Array.from(next).filter((k) => k.startsWith(profile.id + '|'))
+      if (mine.length > 0) {
+        mine.forEach((k) => next.delete(k))
+      } else {
+        defaultPlatformsFor(profile).forEach((pl) => next.add(targetKey(profile.id, pl)))
+      }
+      return next
+    })
+  }
+
+  const togglePlatform = (profile: BrowserProfile, platformId: string): void => {
+    setSelectedTargets((prev) => {
+      const next = new Set(prev)
+      const key = targetKey(profile.id, platformId)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
       return next
     })
   }
@@ -178,7 +206,7 @@ export function PublishPage({
       notify('error', '请至少填写作品标题或正文描述')
       return
     }
-    if (selectedProfileIds.size === 0) {
+    if (selectedTargets.size === 0) {
       notify('error', '请在右侧勾选至少一个要执行发布的账号环境')
       return
     }
@@ -187,12 +215,9 @@ export function PublishPage({
       return
     }
 
-    const targets = Array.from(selectedProfileIds).map((pid) => {
-      const prof = profiles.find((p) => p.id === pid)!
-      return {
-        profileId: pid,
-        platform: resolveTargetPlatform(prof)
-      }
+    const targets = Array.from(selectedTargets).map((k) => {
+      const [profileId, platform] = k.split('|')
+      return { profileId, platform }
     })
 
     setSubmitting(true)
@@ -208,7 +233,7 @@ export function PublishPage({
         scheduledAt: isScheduled ? new Date(scheduledAt).toISOString() : undefined,
         targets
       })
-      notify('success', `成功创建 ${created.length} 个自动发布任务，引擎已开始调度`)
+      notify('success', `成功创建 ${created.length} 个自动发布任务（${selectedProfileCount} 个环境），引擎已开始调度`)
       onTasksCreated()
     } catch (err) {
       notify('error', err instanceof Error ? err.message : String(err))
@@ -532,13 +557,19 @@ export function PublishPage({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-zinc-200">
-                5. 勾选目标发布环境 ({selectedProfileIds.size} 个已选)
+                5. 勾选发布环境与平台 ({selectedProfileCount} 个环境 / {selectedTargets.size} 个任务)
               </span>
               <div className="flex items-center gap-2 text-[11px]">
                 <button
                   type="button"
                   onClick={() =>
-                    setSelectedProfileIds(new Set(visibleProfiles.map((p) => p.id)))
+                    setSelectedTargets(
+                      new Set(
+                        visibleProfiles.flatMap((p) =>
+                          defaultPlatformsFor(p).map((pl) => targetKey(p.id, pl))
+                        )
+                      )
+                    )
                   }
                   className="text-indigo-400 hover:text-indigo-300 cursor-pointer"
                 >
@@ -547,7 +578,7 @@ export function PublishPage({
                 <span className="text-zinc-700">|</span>
                 <button
                   type="button"
-                  onClick={() => setSelectedProfileIds(new Set())}
+                  onClick={() => setSelectedTargets(new Set())}
                   className="text-zinc-400 hover:text-zinc-200 cursor-pointer"
                 >
                   清空
@@ -581,13 +612,15 @@ export function PublishPage({
                 </div>
               ) : (
                 visibleProfiles.map((prof) => {
-                  const checked = selectedProfileIds.has(prof.id)
-                  const targetPlat = resolveTargetPlatform(prof)
+                  const checked = Array.from(selectedTargets).some((k) =>
+                    k.startsWith(prof.id + '|')
+                  )
+                  const detected = prof.detectedPlatforms || []
                   return (
                     <div
                       key={prof.id}
-                      onClick={() => toggleProfile(prof.id)}
-                      className={`p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${
+                      onClick={() => toggleProfile(prof)}
+                      className={`p-3 rounded-xl border flex flex-col gap-2 cursor-pointer transition ${
                         checked
                           ? 'bg-indigo-600/15 border-indigo-500/50'
                           : 'bg-zinc-950/60 border-zinc-800 hover:border-zinc-700'
@@ -609,23 +642,35 @@ export function PublishPage({
                         </div>
                       </div>
 
-                      <select
-                        value={targetPlat}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) =>
-                          setOverridePlatforms((prev) => ({
-                            ...prev,
-                            [prof.id]: e.target.value
-                          }))
-                        }
-                        className="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-[11px] text-zinc-200 outline-none"
-                      >
-                        {eligiblePlatforms.map((pl) => (
-                          <option key={pl.id} value={pl.id}>
-                            发往 {pl.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex items-center gap-1.5 flex-wrap pl-6">
+                        {eligiblePlatforms.map((pl) => {
+                          const on = selectedTargets.has(targetKey(prof.id, pl.id))
+                          const isDetected = detected.includes(pl.id)
+                          return (
+                            <button
+                              key={pl.id}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                togglePlatform(prof, pl.id)
+                              }}
+                              title={isDetected ? '已在该环境检测到登录' : '尚未检测到登录，发布时若未登录会暂停等你'}
+                              className={`px-2 py-0.5 rounded-md text-[11px] border cursor-pointer inline-flex items-center gap-1 ${
+                                on
+                                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                                  : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isDetected ? 'bg-emerald-400' : 'bg-zinc-600'
+                                }`}
+                              />
+                              {pl.name}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </div>
                   )
                 })
@@ -644,8 +689,8 @@ export function PublishPage({
               {submitting
                 ? '正在派发发布队列...'
                 : isScheduled
-                  ? `创建定时发布任务 (${selectedProfileIds.size} 个环境)`
-                  : `立即启动自动发布 (${selectedProfileIds.size} 个环境)`}
+                  ? `创建定时发布任务 (${selectedTargets.size} 个任务)`
+                  : `立即启动自动发布 (${selectedTargets.size} 个任务)`}
             </button>
           </div>
         </div>

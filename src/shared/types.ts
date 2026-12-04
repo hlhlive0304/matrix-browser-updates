@@ -78,8 +78,12 @@ export interface BrowserProfile {
   proxyId?: string
   customProxy?: InlineProxy
   fingerprint: FingerprintConfig
-  /** Platform-specific account configs, e.g., { fbPageName: 'My Brand Page' } */
+  /** Platform-specific account configs, e.g., { fbPageUrl: '...', ytChannelHandle: '@...' } */
   platformExtra: Record<string, string>
+  /** Platforms automatically detected as logged-in inside this environment */
+  detectedPlatforms: string[]
+  /** Account names / handles automatically scraped after login per platform */
+  detectedAccounts: Record<string, string>
   lastExitIp?: string
   lastCountry?: string
   lastOpenedAt?: string

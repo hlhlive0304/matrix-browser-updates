@@ -205,7 +205,17 @@ export class BrowserLauncher {
       }
     )
 
-    const stopTranslator = startTranslatorWatcher(userDataDir)
+    const stopTranslator = startTranslatorWatcher(userDataDir, (detected) => {
+      const changed = this.db.recordDetectedPlatformAuth(
+        profileId,
+        detected.platform,
+        detected.accountLabel,
+        detected.extraPatch
+      )
+      if (changed) {
+        this.onStatusChange?.()
+      }
+    })
 
     // Asynchronously apply distinct Emerald-Teal numbered taskbar & window icon once window appears
     void applyCustomIconToProfileWindow({

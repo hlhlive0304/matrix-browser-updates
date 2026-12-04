@@ -211,7 +211,15 @@ export class TaskRunner {
         waitForUserIntervention
       })
 
-      this.db.updateProfile({ id: profileId, authStatus: 'logged_in' })
+      if (
+        refreshedTask.platform === 'youtube' ||
+        refreshedTask.platform === 'tiktok' ||
+        refreshedTask.platform === 'facebook'
+      ) {
+        this.db.recordDetectedPlatformAuth(profileId, refreshedTask.platform, '已登录')
+      } else {
+        this.db.updateProfile({ id: profileId, authStatus: 'logged_in' })
+      }
       this.db.updateTaskStatus(taskId, {
         status: 'completed',
         waitingReason: null,

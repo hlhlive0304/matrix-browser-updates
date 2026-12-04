@@ -144,6 +144,14 @@ class LocalDatabase {
         updated_at TEXT NOT NULL
       );
     `);
+    const cols = this.db.prepare("PRAGMA table_info(profiles)").all();
+    const colNames = new Set(cols.map((c) => c.name));
+    if (!colNames.has("detected_platforms_json")) {
+      this.db.exec("ALTER TABLE profiles ADD COLUMN detected_platforms_json TEXT NOT NULL DEFAULT '[]'");
+    }
+    if (!colNames.has("detected_accounts_json")) {
+      this.db.exec("ALTER TABLE profiles ADD COLUMN detected_accounts_json TEXT NOT NULL DEFAULT '{}'");
+    }
   }
   // ==================== Settings ====================
   getSettings() {
@@ -276,7 +284,7 @@ class LocalDatabase {
     const id = crypto.randomUUID();
     const maxRow = this.db.prepare("SELECT COALESCE(MAX(serial_number), 0) AS max_sn FROM profiles").get();
     const serialNumber = (maxRow?.max_sn || 0) + 1;
-    const platform = input.platform || "youtube";
+    const platform = input.platform || "multi";
     const fingerprint = buildDefaultFingerprint(platform, input.fingerprint);
     const now = (/* @__PURE__ */ new Date()).toISOString();
     this.db.prepare(
@@ -353,6 +361,56 @@ class LocalDatabase {
          WHERE id = ?`
     ).run(meta.exitIp || null, meta.country || null, JSON.stringify(fp), now, now, id);
   }
+  /**
+   * Automatically persist newly discovered logged-in platform & account handle/name when the user signs in
+   * inside the manual environment browser window.
+   */
+  recordDetectedPlatformAuth(profileId, platform, accountLabel, extraPatch) {
+    const existing = this.getProfile(profileId);
+    if (!existing) return false;
+    const platformsSet = new Set(existing.detectedPlatforms || []);
+    const prevSize = platformsSet.size;
+    platformsSet.add(platform);
+    const nextAccounts = { ...existing.detectedAccounts || {} };
+    let accountChanged = false;
+    if (accountLabel && accountLabel.trim() && nextAccounts[platform] !== accountLabel.trim()) {
+      nextAccounts[platform] = accountLabel.trim();
+      accountChanged = true;
+    }
+    const nextExtra = { ...existing.platformExtra || {} };
+    let extraChanged = false;
+    if (extraPatch) {
+      for (const [k, v] of Object.entries(extraPatch)) {
+        if (v && nextExtra[k] !== v) {
+          nextExtra[k] = v;
+          extraChanged = true;
+        }
+      }
+    }
+    if (platformsSet.size === prevSize && !accountChanged && !extraChanged && existing.authStatus === "logged_in") {
+      return false;
+    }
+    const summaryNotes = Object.entries(nextAccounts).map(([p, acc]) => `${p === "youtube" ? "YT" : p === "tiktok" ? "TK" : "FB"}:${acc}`).join(" | ");
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    this.db.prepare(
+      `UPDATE profiles SET
+          detected_platforms_json = ?,
+          detected_accounts_json = ?,
+          platform_extra_json = ?,
+          account_username = COALESCE(?, account_username),
+          auth_status = 'logged_in',
+          updated_at = ?
+         WHERE id = ?`
+    ).run(
+      JSON.stringify(Array.from(platformsSet)),
+      JSON.stringify(nextAccounts),
+      JSON.stringify(nextExtra),
+      summaryNotes || null,
+      now,
+      profileId
+    );
+    return true;
+  }
   deleteProfile(id) {
     this.db.prepare("DELETE FROM tasks WHERE profile_id = ?").run(id);
     this.db.prepare("DELETE FROM profiles WHERE id = ?").run(id);
@@ -380,6 +438,23 @@ class LocalDatabase {
         platformExtra = {};
       }
     }
+    let detectedPlatforms = [];
+    if (r.detected_platforms_json) {
+      try {
+        const arr = JSON.parse(String(r.detected_platforms_json));
+        if (Array.isArray(arr)) detectedPlatforms = arr.map(String);
+      } catch {
+        detectedPlatforms = [];
+      }
+    }
+    let detectedAccounts = {};
+    if (r.detected_accounts_json) {
+      try {
+        detectedAccounts = JSON.parse(String(r.detected_accounts_json)) || {};
+      } catch {
+        detectedAccounts = {};
+      }
+    }
     return {
       id: String(r.id),
       serialNumber: Number(r.serial_number),
@@ -393,6 +468,8 @@ class LocalDatabase {
       customProxy,
       fingerprint,
       platformExtra,
+      detectedPlatforms,
+      detectedAccounts,
       lastExitIp: r.last_exit_ip ? String(r.last_exit_ip) : void 0,
       lastCountry: r.last_country ? String(r.last_country) : void 0,
       lastOpenedAt: r.last_opened_at ? String(r.last_opened_at) : void 0,
@@ -2013,10 +2090,45 @@ function evalInPageWs(wsUrl, expression) {
     };
   });
 }
-function startTranslatorWatcher(userDataDir) {
+const AUTH_PROBE_SCRIPT = `(function() {
+  try {
+    var host = location.hostname.toLowerCase();
+    var path = location.pathname;
+    if (host.includes('youtube.com')) {
+      if (document.querySelector('a[href*="accounts.google.com/ServiceLogin"]')) return '';
+      var hasAvatar = document.querySelector('#avatar-btn, button#avatar-btn, ytcp-entity-selector');
+      if (!hasAvatar && !host.startsWith('studio.')) return '';
+      var handleLink = document.querySelector('a[href^="/@"]');
+      var handle = handleLink ? handleLink.getAttribute('href').split('/')[1] : '';
+      return JSON.stringify({ platform: 'youtube', accountLabel: handle || '已登录', extraPatch: handle ? { ytChannelHandle: handle } : {} });
+    }
+    if (host.includes('tiktok.com')) {
+      if (path.includes('/login')) return '';
+      if (path.includes('tiktokstudio')) {
+        var nameEl = document.querySelector('div[class*="name"], span[class*="name"]');
+        return JSON.stringify({ platform: 'tiktok', accountLabel: (nameEl && nameEl.textContent.trim().slice(0, 28)) || '已登录' });
+      }
+      var profIcon = document.querySelector('[data-e2e="profile-icon"], [data-e2e="nav-profile"]');
+      if (!profIcon) return '';
+      var profLink = document.querySelector('[data-e2e="nav-profile"][href^="/@"]');
+      var tkHandle = profLink ? profLink.getAttribute('href').replace(/^\\//, '').split('?')[0] : '';
+      return JSON.stringify({ platform: 'tiktok', accountLabel: tkHandle || '已登录' });
+    }
+    if (host.includes('facebook.com')) {
+      if (path.includes('/login') || document.querySelector('input[name="email"]')) return '';
+      var loggedNav = document.querySelector('[aria-label="账号"], [aria-label="Account"], [aria-label="你的个人主页"], [aria-label="Your profile"], [aria-label="发帖"], [aria-label="Create a post"], [role="button"][aria-label*="个人主页"]');
+      if (!loggedNav) return '';
+      return JSON.stringify({ platform: 'facebook', accountLabel: '已登录' });
+    }
+  } catch (e) {}
+  return '';
+})()`;
+function startTranslatorWatcher(userDataDir, onAuthDetected) {
   let disposed = false;
   let pollTimer = null;
+  let tickCounter = 0;
   const processingTargets = /* @__PURE__ */ new Set();
+  const probedTargetUrls = /* @__PURE__ */ new Map();
   const translateTarget = async (targetId, pageWsUrl) => {
     if (processingTargets.has(targetId) || disposed) return;
     processingTargets.add(targetId);
@@ -2056,11 +2168,33 @@ function startTranslatorWatcher(userDataDir) {
     const listUrl = `http://127.0.0.1:${port}/json`;
     pollTimer = setInterval(async () => {
       if (disposed) return;
+      tickCounter++;
+      const shouldProbeAuth = Boolean(onAuthDetected) && tickCounter % 8 === 0;
       try {
         const targets = await fetchLocalJson(listUrl);
         for (const t of targets) {
-          if (t.type === "page" && typeof t.title === "string" && t.title.includes(TRANSLATE_SIGNAL_TOKEN) && typeof t.webSocketDebuggerUrl === "string") {
-            void translateTarget(String(t.id), t.webSocketDebuggerUrl);
+          if (t.type !== "page" || typeof t.webSocketDebuggerUrl !== "string") continue;
+          const tid = String(t.id);
+          const title = typeof t.title === "string" ? t.title : "";
+          const url2 = typeof t.url === "string" ? t.url : "";
+          if (title.includes(TRANSLATE_SIGNAL_TOKEN)) {
+            void translateTarget(tid, t.webSocketDebuggerUrl);
+            continue;
+          }
+          if (shouldProbeAuth && !processingTargets.has(tid) && /\b(youtube\.com|tiktok\.com|facebook\.com)\b/i.test(url2) && probedTargetUrls.get(tid) !== url2) {
+            probedTargetUrls.set(tid, url2);
+            void (async () => {
+              try {
+                const raw = await evalInPageWs(t.webSocketDebuggerUrl, AUTH_PROBE_SCRIPT);
+                if (raw) {
+                  const parsed = JSON.parse(raw);
+                  if (parsed && parsed.platform) {
+                    onAuthDetected?.(parsed);
+                  }
+                }
+              } catch {
+              }
+            })();
           }
         }
       } catch {
@@ -2339,7 +2473,7 @@ function customizeProfileBeforeLaunch(userDataDir, profile) {
   const bar = bmDoc.roots.bookmark_bar;
   const existingChildren = Array.isArray(bar.children) ? bar.children : [];
   const userBookmarks = existingChildren.filter(
-    (item) => !String(item.name || "").startsWith("🇨🇳") && !String(item.name || "").startsWith("🛡️")
+    (item) => !String(item.name || "").startsWith("🇨🇳") && !String(item.name || "").startsWith("🛡️") && !["YouTube 工作室", "TikTok 创作者中心", "Facebook 主页"].includes(String(item.name || ""))
   );
   const zhBookmarkletUrl = buildChineseTranslatorBookmarklet();
   const helperItems = [
@@ -2353,9 +2487,30 @@ function customizeProfileBeforeLaunch(userDataDir, profile) {
     {
       date_added: "13370000000000001",
       id: "900002",
-      name: `🛡️ 环境 #${profile.serialNumber} · ${profile.name} (查IP)`,
+      name: `🛡️ 环境 #${profile.serialNumber} · ${profile.name}`,
       type: "url",
       url: "https://ipwho.is/"
+    },
+    {
+      date_added: "13370000000000002",
+      id: "900003",
+      name: "YouTube 工作室",
+      type: "url",
+      url: "https://studio.youtube.com"
+    },
+    {
+      date_added: "13370000000000003",
+      id: "900004",
+      name: "TikTok 创作者中心",
+      type: "url",
+      url: "https://www.tiktok.com/tiktokstudio"
+    },
+    {
+      date_added: "13370000000000004",
+      id: "900005",
+      name: "Facebook 主页",
+      type: "url",
+      url: "https://www.facebook.com"
     }
   ];
   bar.children = [...helperItems, ...userBookmarks];
@@ -2674,7 +2829,17 @@ class BrowserLauncher {
         stdio: "ignore"
       }
     );
-    const stopTranslator = startTranslatorWatcher(userDataDir);
+    const stopTranslator = startTranslatorWatcher(userDataDir, (detected) => {
+      const changed = this.db.recordDetectedPlatformAuth(
+        profileId,
+        detected.platform,
+        detected.accountLabel,
+        detected.extraPatch
+      );
+      if (changed) {
+        this.onStatusChange?.();
+      }
+    });
     void applyCustomIconToProfileWindow({
       userDataDir,
       serialNumber: profile.serialNumber,
@@ -3926,7 +4091,11 @@ class TaskRunner {
         log,
         waitForUserIntervention
       });
-      this.db.updateProfile({ id: profileId, authStatus: "logged_in" });
+      if (refreshedTask.platform === "youtube" || refreshedTask.platform === "tiktok" || refreshedTask.platform === "facebook") {
+        this.db.recordDetectedPlatformAuth(profileId, refreshedTask.platform, "已登录");
+      } else {
+        this.db.updateProfile({ id: profileId, authStatus: "logged_in" });
+      }
       this.db.updateTaskStatus(taskId, {
         status: "completed",
         waitingReason: null,

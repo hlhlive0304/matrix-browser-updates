@@ -741,7 +741,7 @@ function ProfileEditorModal({
 }: ProfileEditorModalProps): React.JSX.Element {
   const [name, setName] = useState(initial?.name || '')
   const [groupName, setGroupName] = useState(initial?.groupName || '默认分组')
-  const [platform, setPlatform] = useState(initial?.platform || 'youtube')
+  const [platform, setPlatform] = useState(initial?.platform || 'multi')
   const [accountUsername, setAccountUsername] = useState(initial?.accountUsername || '')
   const [notes, setNotes] = useState(initial?.notes || '')
   const [proxyMode, setProxyMode] = useState<'none' | 'saved' | 'custom'>(
@@ -927,19 +927,24 @@ function ProfileEditorModal({
               />
             </div>
             <div>
-              <label className="block text-zinc-400 mb-1.5">目标主平台</label>
-              <select
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 outline-none focus:border-indigo-500"
-              >
-                {platforms.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-                <option value="multi">多平台通用 (一境多号)</option>
-              </select>
+              <label className="block text-zinc-400 mb-1.5">已识别登录的平台（自动）</label>
+              <div className="w-full min-h-[38px] bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-300 flex items-center gap-1.5 flex-wrap">
+                {(initial?.detectedPlatforms || []).length > 0 ? (
+                  (initial?.detectedPlatforms || []).map((pid) => (
+                    <span
+                      key={pid}
+                      className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px]"
+                    >
+                      {platforms.find((p) => p.id === pid)?.name || pid}
+                      {initial?.detectedAccounts?.[pid] ? ` · ${initial.detectedAccounts[pid]}` : ''}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-zinc-500 text-[11px]">
+                    保存后点「打开」登录 YouTube / TikTok / Facebook，登录成功会自动识别并记录，一个环境可同时发 3 个平台
+                  </span>
+                )}
+              </div>
             </div>
             <div>
               <label className="block text-zinc-400 mb-1.5">账号备注 (方便列表区分，不用于自动填密)</label>
@@ -952,8 +957,13 @@ function ProfileEditorModal({
             </div>
           </div>
 
-          {/* Platform Dynamic Extra Fields (e.g. Facebook Page URL / YouTube Handle) */}
-          {selectedPlatformDesc?.extraAccountFields?.map((field) => (
+          {/* Advanced per-platform fields: normally auto-filled after login, only needed for overrides (e.g. Facebook Page URL) */}
+          <details className="rounded-xl bg-zinc-950/50 border border-zinc-800 px-3.5 py-2.5">
+            <summary className="cursor-pointer text-zinc-400">
+              高级设置：手动指定各平台专属信息（一般无需填写，登录后会自动识别）
+            </summary>
+            <div className="mt-3 space-y-3">
+          {platforms.flatMap((pl) => pl.extraAccountFields || []).map((field) => (
             <div key={field.key} className="p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20">
               <label className="block text-indigo-300 font-medium mb-1">{field.label}</label>
               <input
@@ -969,6 +979,8 @@ function ProfileEditorModal({
               )}
             </div>
           ))}
+            </div>
+          </details>
 
           {/* Proxy Config */}
           <div className="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800 space-y-3">

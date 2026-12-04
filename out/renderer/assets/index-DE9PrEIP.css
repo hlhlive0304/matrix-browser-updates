@@ -510,6 +510,10 @@
     margin-top: calc(var(--spacing) * 2.5);
   }
 
+  .mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
+
   .mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
@@ -628,6 +632,10 @@
 
   .min-h-0 {
     min-height: 0;
+  }
+
+  .min-h-\[38px\] {
+    min-height: 38px;
   }
 
   .w-1\.5 {
@@ -1543,6 +1551,10 @@
     background-color: var(--color-white);
   }
 
+  .bg-zinc-600 {
+    background-color: var(--color-zinc-600);
+  }
+
   .bg-zinc-800 {
     background-color: var(--color-zinc-800);
   }
@@ -1871,6 +1883,10 @@
 
   .pl-4 {
     padding-left: calc(var(--spacing) * 4);
+  }
+
+  .pl-6 {
+    padding-left: calc(var(--spacing) * 6);
   }
 
   .pl-8 {

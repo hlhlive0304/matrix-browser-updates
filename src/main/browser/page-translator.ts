@@ -201,15 +201,62 @@ function evalInPageWs(wsUrl: string, expression: string): Promise<string> {
   })
 }
 
+export interface DetectedAuthPayload {
+  platform: 'youtube' | 'tiktok' | 'facebook'
+  accountLabel?: string
+  extraPatch?: Record<string, string>
+}
+
+const AUTH_PROBE_SCRIPT = `(function() {
+  try {
+    var host = location.hostname.toLowerCase();
+    var path = location.pathname;
+    if (host.includes('youtube.com')) {
+      if (document.querySelector('a[href*="accounts.google.com/ServiceLogin"]')) return '';
+      var hasAvatar = document.querySelector('#avatar-btn, button#avatar-btn, ytcp-entity-selector');
+      if (!hasAvatar && !host.startsWith('studio.')) return '';
+      var handleLink = document.querySelector('a[href^="/@"]');
+      var handle = handleLink ? handleLink.getAttribute('href').split('/')[1] : '';
+      return JSON.stringify({ platform: 'youtube', accountLabel: handle || '已登录', extraPatch: handle ? { ytChannelHandle: handle } : {} });
+    }
+    if (host.includes('tiktok.com')) {
+      if (path.includes('/login')) return '';
+      if (path.includes('tiktokstudio')) {
+        var nameEl = document.querySelector('div[class*="name"], span[class*="name"]');
+        return JSON.stringify({ platform: 'tiktok', accountLabel: (nameEl && nameEl.textContent.trim().slice(0, 28)) || '已登录' });
+      }
+      var profIcon = document.querySelector('[data-e2e="profile-icon"], [data-e2e="nav-profile"]');
+      if (!profIcon) return '';
+      var profLink = document.querySelector('[data-e2e="nav-profile"][href^="/@"]');
+      var tkHandle = profLink ? profLink.getAttribute('href').replace(/^\\//, '').split('?')[0] : '';
+      return JSON.stringify({ platform: 'tiktok', accountLabel: tkHandle || '已登录' });
+    }
+    if (host.includes('facebook.com')) {
+      if (path.includes('/login') || document.querySelector('input[name="email"]')) return '';
+      var loggedNav = document.querySelector('[aria-label="账号"], [aria-label="Account"], [aria-label="你的个人主页"], [aria-label="Your profile"], [aria-label="发帖"], [aria-label="Create a post"], [role="button"][aria-label*="个人主页"]');
+      if (!loggedNav) return '';
+      return JSON.stringify({ platform: 'facebook', accountLabel: '已登录' });
+    }
+  } catch (e) {}
+  return '';
+})()`
+
 /**
- * Zero-intrusion on-demand page translation watcher:
- * Keeps ZERO persistent WebSocket attached during normal browsing.
- * Polls localhost `/json` metadata and briefly evaluates ONLY when user clicks [🇨🇳 点击转中文 / 还原].
+ * Zero-intrusion on-demand page translation & automatic login state detector:
+ * 1. Keeps ZERO persistent WebSocket attached during normal browsing.
+ * 2. Translates any full page when user clicks [🇨🇳 点击转中文 / 还原].
+ * 3. Automatically detects when the user logs into YouTube, TikTok, or Facebook inside the window
+ *    and saves the account metadata back to MatrixBrowser Studio with zero manual input!
  */
-export function startTranslatorWatcher(userDataDir: string): () => void {
+export function startTranslatorWatcher(
+  userDataDir: string,
+  onAuthDetected?: (payload: DetectedAuthPayload) => void
+): () => void {
   let disposed = false
   let pollTimer: NodeJS.Timeout | null = null
+  let tickCounter = 0
   const processingTargets = new Set<string>()
+  const probedTargetUrls = new Map<string, string>()
 
   const translateTarget = async (targetId: string, pageWsUrl: string): Promise<void> => {
     if (processingTargets.has(targetId) || disposed) return
@@ -254,16 +301,42 @@ export function startTranslatorWatcher(userDataDir: string): () => void {
     const listUrl = `http://127.0.0.1:${port}/json`
     pollTimer = setInterval(async () => {
       if (disposed) return
+      tickCounter++
+      const shouldProbeAuth = Boolean(onAuthDetected) && tickCounter % 8 === 0
+
       try {
         const targets = await fetchLocalJson(listUrl)
         for (const t of targets) {
+          if (t.type !== 'page' || typeof t.webSocketDebuggerUrl !== 'string') continue
+          const tid = String(t.id)
+          const title = typeof t.title === 'string' ? t.title : ''
+          const url = typeof t.url === 'string' ? t.url : ''
+
+          if (title.includes(TRANSLATE_SIGNAL_TOKEN)) {
+            void translateTarget(tid, t.webSocketDebuggerUrl)
+            continue
+          }
+
           if (
-            t.type === 'page' &&
-            typeof t.title === 'string' &&
-            t.title.includes(TRANSLATE_SIGNAL_TOKEN) &&
-            typeof t.webSocketDebuggerUrl === 'string'
+            shouldProbeAuth &&
+            !processingTargets.has(tid) &&
+            /\b(youtube\.com|tiktok\.com|facebook\.com)\b/i.test(url) &&
+            probedTargetUrls.get(tid) !== url
           ) {
-            void translateTarget(String(t.id), t.webSocketDebuggerUrl)
+            probedTargetUrls.set(tid, url)
+            void (async () => {
+              try {
+                const raw = await evalInPageWs(t.webSocketDebuggerUrl as string, AUTH_PROBE_SCRIPT)
+                if (raw) {
+                  const parsed = JSON.parse(raw) as DetectedAuthPayload
+                  if (parsed && parsed.platform) {
+                    onAuthDetected?.(parsed)
+                  }
+                }
+              } catch {
+                // ignore
+              }
+            })()
           }
         }
       } catch {

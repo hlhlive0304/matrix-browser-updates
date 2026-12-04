@@ -15620,7 +15620,7 @@ function ProfileEditorModal({
 }) {
   const [name, setName] = reactExports.useState(initial?.name || "");
   const [groupName, setGroupName] = reactExports.useState(initial?.groupName || "默认分组");
-  const [platform, setPlatform] = reactExports.useState(initial?.platform || "youtube");
+  const [platform, setPlatform] = reactExports.useState(initial?.platform || "multi");
   const [accountUsername, setAccountUsername] = reactExports.useState(initial?.accountUsername || "");
   const [notes, setNotes] = reactExports.useState(initial?.notes || "");
   const [proxyMode, setProxyMode] = reactExports.useState(
@@ -15790,19 +15790,18 @@ function ProfileEditorModal({
           )
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-zinc-400 mb-1.5", children: "目标主平台" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "select",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-zinc-400 mb-1.5", children: "已识别登录的平台（自动）" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full min-h-[38px] bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-300 flex items-center gap-1.5 flex-wrap", children: (initial?.detectedPlatforms || []).length > 0 ? (initial?.detectedPlatforms || []).map((pid) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "span",
             {
-              value: platform,
-              onChange: (e) => setPlatform(e.target.value),
-              className: "w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 outline-none focus:border-indigo-500",
+              className: "px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px]",
               children: [
-                platforms.map((p) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: p.id, children: p.name }, p.id)),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "multi", children: "多平台通用 (一境多号)" })
+                platforms.find((p) => p.id === pid)?.name || pid,
+                initial?.detectedAccounts?.[pid] ? ` · ${initial.detectedAccounts[pid]}` : ""
               ]
-            }
-          )
+            },
+            pid
+          )) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-zinc-500 text-[11px]", children: "保存后点「打开」登录 YouTube / TikTok / Facebook，登录成功会自动识别并记录，一个环境可同时发 3 个平台" }) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-zinc-400 mb-1.5", children: "账号备注 (方便列表区分，不用于自动填密)" }),
@@ -15817,19 +15816,22 @@ function ProfileEditorModal({
           )
         ] })
       ] }),
-      selectedPlatformDesc?.extraAccountFields?.map((field) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-indigo-300 font-medium mb-1", children: field.label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "input",
-          {
-            value: platformExtra[field.key] || "",
-            onChange: (e) => setPlatformExtra((prev) => ({ ...prev, [field.key]: e.target.value })),
-            placeholder: field.placeholder,
-            className: "w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 outline-none focus:border-indigo-500"
-          }
-        ),
-        field.description && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] text-zinc-400 mt-1", children: field.description })
-      ] }, field.key)),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { className: "rounded-xl bg-zinc-950/50 border border-zinc-800 px-3.5 py-2.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { className: "cursor-pointer text-zinc-400", children: "高级设置：手动指定各平台专属信息（一般无需填写，登录后会自动识别）" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-3 space-y-3", children: platforms.flatMap((pl) => pl.extraAccountFields || []).map((field) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-indigo-300 font-medium mb-1", children: field.label }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              value: platformExtra[field.key] || "",
+              onChange: (e) => setPlatformExtra((prev) => ({ ...prev, [field.key]: e.target.value })),
+              placeholder: field.placeholder,
+              className: "w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-zinc-100 outline-none focus:border-indigo-500"
+            }
+          ),
+          field.description && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] text-zinc-400 mt-1", children: field.description })
+        ] }, field.key)) })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 rounded-xl bg-zinc-950/70 border border-zinc-800 space-y-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold text-zinc-200", children: "独立代理隧道配置 (支持带账密 SOCKS5 / HTTP)" }),
@@ -17058,8 +17060,7 @@ function PublishPage({
   const [visibility, setVisibility] = reactExports.useState("public");
   const [isScheduled, setIsScheduled] = reactExports.useState(false);
   const [scheduledAt, setScheduledAt] = reactExports.useState("");
-  const [selectedProfileIds, setSelectedProfileIds] = reactExports.useState(/* @__PURE__ */ new Set());
-  const [overridePlatforms, setOverridePlatforms] = reactExports.useState({});
+  const [selectedTargets, setSelectedTargets] = reactExports.useState(/* @__PURE__ */ new Set());
   const [platformFilter, setPlatformFilter] = reactExports.useState("all");
   const [submitting, setSubmitting] = reactExports.useState(false);
   const [dramaLink, setDramaLink] = reactExports.useState(
@@ -17108,15 +17109,22 @@ ${block}` : block);
   }, [platforms, contentType]);
   const visibleProfiles = reactExports.useMemo(() => {
     return profiles.filter((p) => {
-      if (platformFilter !== "all" && p.platform !== platformFilter) return false;
-      return true;
+      if (platformFilter === "all") return true;
+      return p.platform === platformFilter || p.platform === "multi" || (p.detectedPlatforms || []).includes(platformFilter);
     });
   }, [profiles, platformFilter]);
-  const resolveTargetPlatform = (profile) => {
-    if (overridePlatforms[profile.id]) return overridePlatforms[profile.id];
-    if (platforms.some((pl) => pl.id === profile.platform)) return profile.platform;
-    return eligiblePlatforms[0]?.id || "youtube";
+  const defaultPlatformsFor = (profile) => {
+    const eligibleIds = eligiblePlatforms.map((pl) => pl.id);
+    const detected = (profile.detectedPlatforms || []).filter((id) => eligibleIds.includes(id));
+    if (detected.length > 0) return detected;
+    if (eligibleIds.includes(profile.platform)) return [profile.platform];
+    return eligibleIds.slice(0, 1);
   };
+  const targetKey = (pid, plat) => `58900|`;
+  const selectedProfileCount = reactExports.useMemo(
+    () => new Set(Array.from(selectedTargets).map((k) => k.split("|")[0])).size,
+    [selectedTargets]
+  );
   const handlePickMedia = async (fromCloud = false) => {
     const kind = contentType === "image_text" ? "images" : "video";
     const files = await window.matrixApi.pickFiles({
@@ -17157,11 +17165,24 @@ ${block}` : block);
       setTagInput("");
     }
   };
-  const toggleProfile = (id) => {
-    setSelectedProfileIds((prev) => {
+  const toggleProfile = (profile) => {
+    setSelectedTargets((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const mine = Array.from(next).filter((k) => k.startsWith(profile.id + "|"));
+      if (mine.length > 0) {
+        mine.forEach((k) => next.delete(k));
+      } else {
+        defaultPlatformsFor(profile).forEach((pl) => next.add(targetKey(profile.id)));
+      }
+      return next;
+    });
+  };
+  const togglePlatform = (profile, platformId) => {
+    setSelectedTargets((prev) => {
+      const next = new Set(prev);
+      const key = targetKey(profile.id);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   };
@@ -17174,7 +17195,7 @@ ${block}` : block);
       notify("error", "请至少填写作品标题或正文描述");
       return;
     }
-    if (selectedProfileIds.size === 0) {
+    if (selectedTargets.size === 0) {
       notify("error", "请在右侧勾选至少一个要执行发布的账号环境");
       return;
     }
@@ -17182,12 +17203,9 @@ ${block}` : block);
       notify("error", "开启定时发布后请选择具体的计划执行时间");
       return;
     }
-    const targets = Array.from(selectedProfileIds).map((pid) => {
-      const prof = profiles.find((p) => p.id === pid);
-      return {
-        profileId: pid,
-        platform: resolveTargetPlatform(prof)
-      };
+    const targets = Array.from(selectedTargets).map((k) => {
+      const [profileId, platform] = k.split("|");
+      return { profileId, platform };
     });
     setSubmitting(true);
     try {
@@ -17202,7 +17220,7 @@ ${block}` : block);
         scheduledAt: isScheduled ? new Date(scheduledAt).toISOString() : void 0,
         targets
       });
-      notify("success", `成功创建 ${created.length} 个自动发布任务，引擎已开始调度`);
+      notify("success", `成功创建 ${created.length} 个自动发布任务（${selectedProfileCount} 个环境），引擎已开始调度`);
       onTasksCreated();
     } catch (err) {
       notify("error", err instanceof Error ? err.message : String(err));
@@ -17530,16 +17548,24 @@ ${block}` : block);
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-semibold text-zinc-200", children: [
-              "5. 勾选目标发布环境 (",
-              selectedProfileIds.size,
-              " 个已选)"
+              "5. 勾选发布环境与平台 (",
+              selectedProfileCount,
+              " 个环境 / ",
+              selectedTargets.size,
+              " 个任务)"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-[11px]", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "button",
                 {
                   type: "button",
-                  onClick: () => setSelectedProfileIds(new Set(visibleProfiles.map((p) => p.id))),
+                  onClick: () => setSelectedTargets(
+                    new Set(
+                      visibleProfiles.flatMap(
+                        (p) => defaultPlatformsFor(p).map((pl) => targetKey(p.id))
+                      )
+                    )
+                  ),
                   className: "text-indigo-400 hover:text-indigo-300 cursor-pointer",
                   children: "全选当前"
                 }
@@ -17549,7 +17575,7 @@ ${block}` : block);
                 "button",
                 {
                   type: "button",
-                  onClick: () => setSelectedProfileIds(/* @__PURE__ */ new Set()),
+                  onClick: () => setSelectedTargets(/* @__PURE__ */ new Set()),
                   className: "text-zinc-400 hover:text-zinc-200 cursor-pointer",
                   children: "清空"
                 }
@@ -17567,13 +17593,15 @@ ${block}` : block);
             pid
           )) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-96 overflow-y-auto space-y-2 pr-1", children: visibleProfiles.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "py-12 text-center text-xs text-zinc-500", children: "没有匹配的环境，请先在「环境管理」中新建环境" }) : visibleProfiles.map((prof) => {
-            const checked = selectedProfileIds.has(prof.id);
-            const targetPlat = resolveTargetPlatform(prof);
+            const checked = Array.from(selectedTargets).some(
+              (k) => k.startsWith(prof.id + "|")
+            );
+            const detected = prof.detectedPlatforms || [];
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "div",
               {
-                onClick: () => toggleProfile(prof.id),
-                className: `p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${checked ? "bg-indigo-600/15 border-indigo-500/50" : "bg-zinc-950/60 border-zinc-800 hover:border-zinc-700"}`,
+                onClick: () => toggleProfile(prof),
+                className: `p-3 rounded-xl border flex flex-col gap-2 cursor-pointer transition ${checked ? "bg-indigo-600/15 border-indigo-500/50" : "bg-zinc-950/60 border-zinc-800 hover:border-zinc-700"}`,
                 children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                     checked ? /* @__PURE__ */ jsxRuntimeExports.jsx(SquareCheckBig, { className: "w-4 h-4 text-indigo-400 shrink-0" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Square, { className: "w-4 h-4 text-zinc-600 shrink-0" }),
@@ -17587,22 +17615,32 @@ ${block}` : block);
                       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[11px] text-zinc-500 truncate", children: prof.accountUsername || prof.groupName })
                     ] })
                   ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "select",
-                    {
-                      value: targetPlat,
-                      onClick: (e) => e.stopPropagation(),
-                      onChange: (e) => setOverridePlatforms((prev) => ({
-                        ...prev,
-                        [prof.id]: e.target.value
-                      })),
-                      className: "bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-[11px] text-zinc-200 outline-none",
-                      children: eligiblePlatforms.map((pl) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: pl.id, children: [
-                        "发往 ",
-                        pl.name
-                      ] }, pl.id))
-                    }
-                  )
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-center gap-1.5 flex-wrap pl-6", children: eligiblePlatforms.map((pl) => {
+                    const on = selectedTargets.has(targetKey(prof.id, pl.id));
+                    const isDetected = detected.includes(pl.id);
+                    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: (e) => {
+                          e.stopPropagation();
+                          togglePlatform(prof, pl.id);
+                        },
+                        title: isDetected ? "已在该环境检测到登录" : "尚未检测到登录，发布时若未登录会暂停等你",
+                        className: `px-2 py-0.5 rounded-md text-[11px] border cursor-pointer inline-flex items-center gap-1 ${on ? "bg-indigo-600 border-indigo-500 text-white" : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"}`,
+                        children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "span",
+                            {
+                              className: `w-1.5 h-1.5 rounded-full ${isDetected ? "bg-emerald-400" : "bg-zinc-600"}`
+                            }
+                          ),
+                          pl.name
+                        ]
+                      },
+                      pl.id
+                    );
+                  }) })
                 ]
               },
               prof.id
@@ -17618,7 +17656,7 @@ ${block}` : block);
             className: "w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition cursor-pointer",
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "w-4 h-4" }),
-              submitting ? "正在派发发布队列..." : isScheduled ? `创建定时发布任务 (${selectedProfileIds.size} 个环境)` : `立即启动自动发布 (${selectedProfileIds.size} 个环境)`
+              submitting ? "正在派发发布队列..." : isScheduled ? `创建定时发布任务 (${selectedTargets.size} 个任务)` : `立即启动自动发布 (${selectedTargets.size} 个任务)`
             ]
           }
         ) })

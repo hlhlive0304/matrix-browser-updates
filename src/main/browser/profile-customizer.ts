@@ -311,7 +311,10 @@ export function customizeProfileBeforeLaunch(
   const existingChildren = Array.isArray(bar.children) ? bar.children : []
 
   const userBookmarks = existingChildren.filter(
-    (item) => !String(item.name || '').startsWith('🇨🇳') && !String(item.name || '').startsWith('🛡️')
+    (item) =>
+      !String(item.name || '').startsWith('🇨🇳') &&
+      !String(item.name || '').startsWith('🛡️') &&
+      !['YouTube 工作室', 'TikTok 创作者中心', 'Facebook 主页'].includes(String(item.name || ''))
   )
 
   const zhBookmarkletUrl = buildChineseTranslatorBookmarklet()
@@ -326,9 +329,30 @@ export function customizeProfileBeforeLaunch(
     {
       date_added: '13370000000000001',
       id: '900002',
-      name: `🛡️ 环境 #${profile.serialNumber} · ${profile.name} (查IP)`,
+      name: `🛡️ 环境 #${profile.serialNumber} · ${profile.name}`,
       type: 'url',
       url: 'https://ipwho.is/'
+    },
+    {
+      date_added: '13370000000000002',
+      id: '900003',
+      name: 'YouTube 工作室',
+      type: 'url',
+      url: 'https://studio.youtube.com'
+    },
+    {
+      date_added: '13370000000000003',
+      id: '900004',
+      name: 'TikTok 创作者中心',
+      type: 'url',
+      url: 'https://www.tiktok.com/tiktokstudio'
+    },
+    {
+      date_added: '13370000000000004',
+      id: '900005',
+      name: 'Facebook 主页',
+      type: 'url',
+      url: 'https://www.facebook.com'
     }
   ]
 

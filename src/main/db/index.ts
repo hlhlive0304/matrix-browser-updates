@@ -134,6 +134,16 @@ export class LocalDatabase {
         updated_at TEXT NOT NULL
       );
     `)
+
+    // Safe non-destructive schema migrations for existing user databases
+    const cols = this.db.prepare('PRAGMA table_info(profiles)').all() as Array<{ name: string }>
+    const colNames = new Set(cols.map((c) => c.name))
+    if (!colNames.has('detected_platforms_json')) {
+      this.db.exec("ALTER TABLE profiles ADD COLUMN detected_platforms_json TEXT NOT NULL DEFAULT '[]'")
+    }
+    if (!colNames.has('detected_accounts_json')) {
+      this.db.exec("ALTER TABLE profiles ADD COLUMN detected_accounts_json TEXT NOT NULL DEFAULT '{}'")
+    }
   }
 
   // ==================== Settings ====================
@@ -300,7 +310,7 @@ export class LocalDatabase {
       .prepare('SELECT COALESCE(MAX(serial_number), 0) AS max_sn FROM profiles')
       .get() as { max_sn: number }
     const serialNumber = (maxRow?.max_sn || 0) + 1
-    const platform = input.platform || 'youtube'
+    const platform = input.platform || 'multi'
     const fingerprint = buildDefaultFingerprint(platform, input.fingerprint)
     const now = new Date().toISOString()
 
@@ -402,6 +412,72 @@ export class LocalDatabase {
       .run(meta.exitIp || null, meta.country || null, JSON.stringify(fp), now, now, id)
   }
 
+  /**
+   * Automatically persist newly discovered logged-in platform & account handle/name when the user signs in
+   * inside the manual environment browser window.
+   */
+  recordDetectedPlatformAuth(
+    profileId: string,
+    platform: 'youtube' | 'tiktok' | 'facebook',
+    accountLabel?: string,
+    extraPatch?: Record<string, string>
+  ): boolean {
+    const existing = this.getProfile(profileId)
+    if (!existing) return false
+
+    const platformsSet = new Set(existing.detectedPlatforms || [])
+    const prevSize = platformsSet.size
+    platformsSet.add(platform)
+
+    const nextAccounts = { ...(existing.detectedAccounts || {}) }
+    let accountChanged = false
+    if (accountLabel && accountLabel.trim() && nextAccounts[platform] !== accountLabel.trim()) {
+      nextAccounts[platform] = accountLabel.trim()
+      accountChanged = true
+    }
+
+    const nextExtra = { ...(existing.platformExtra || {}) }
+    let extraChanged = false
+    if (extraPatch) {
+      for (const [k, v] of Object.entries(extraPatch)) {
+        if (v && nextExtra[k] !== v) {
+          nextExtra[k] = v
+          extraChanged = true
+        }
+      }
+    }
+
+    if (platformsSet.size === prevSize && !accountChanged && !extraChanged && existing.authStatus === 'logged_in') {
+      return false
+    }
+
+    const summaryNotes = Object.entries(nextAccounts)
+      .map(([p, acc]) => `${p === 'youtube' ? 'YT' : p === 'tiktok' ? 'TK' : 'FB'}:${acc}`)
+      .join(' | ')
+
+    const now = new Date().toISOString()
+    this.db
+      .prepare(
+        `UPDATE profiles SET
+          detected_platforms_json = ?,
+          detected_accounts_json = ?,
+          platform_extra_json = ?,
+          account_username = COALESCE(?, account_username),
+          auth_status = 'logged_in',
+          updated_at = ?
+         WHERE id = ?`
+      )
+      .run(
+        JSON.stringify(Array.from(platformsSet)),
+        JSON.stringify(nextAccounts),
+        JSON.stringify(nextExtra),
+        summaryNotes || null,
+        now,
+        profileId
+      )
+    return true
+  }
+
   deleteProfile(id: string): void {
     this.db.prepare('DELETE FROM tasks WHERE profile_id = ?').run(id)
     this.db.prepare('DELETE FROM profiles WHERE id = ?').run(id)
@@ -430,6 +506,23 @@ export class LocalDatabase {
         platformExtra = {}
       }
     }
+    let detectedPlatforms: string[] = []
+    if (r.detected_platforms_json) {
+      try {
+        const arr = JSON.parse(String(r.detected_platforms_json))
+        if (Array.isArray(arr)) detectedPlatforms = arr.map(String)
+      } catch {
+        detectedPlatforms = []
+      }
+    }
+    let detectedAccounts: Record<string, string> = {}
+    if (r.detected_accounts_json) {
+      try {
+        detectedAccounts = JSON.parse(String(r.detected_accounts_json)) || {}
+      } catch {
+        detectedAccounts = {}
+      }
+    }
     return {
       id: String(r.id),
       serialNumber: Number(r.serial_number),
@@ -443,6 +536,8 @@ export class LocalDatabase {
       customProxy,
       fingerprint,
       platformExtra,
+      detectedPlatforms,
+      detectedAccounts,
       lastExitIp: r.last_exit_ip ? String(r.last_exit_ip) : undefined,
       lastCountry: r.last_country ? String(r.last_country) : undefined,
       lastOpenedAt: r.last_opened_at ? String(r.last_opened_at) : undefined,

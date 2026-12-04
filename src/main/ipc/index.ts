@@ -6,6 +6,7 @@ import type {
   CreatePublishTasksBatchInput,
   InlineProxy,
   ProxyConfig,
+  StartDramaPipelineInput,
   UpdateProfileInput
 } from '@shared/types'
 import { generateRandomSeed, type LocalDatabase } from '../db'
@@ -15,6 +16,7 @@ import type { BrowserLauncher } from '../browser/launcher'
 import type { PlatformRegistry } from '../automation/adapters/base'
 import type { TaskRunner } from '../automation/task-runner'
 import type { OnlineUpdater } from '../updater/online-updater'
+import type { DramaPipelineEngine } from '../drama/pipeline-engine'
 import { detectCloudDriveDirs, listImagesInFolder, resolveCloudDir } from '../cloud/cloud-drive'
 
 export interface RegisterIpcDeps {
@@ -25,6 +27,7 @@ export interface RegisterIpcDeps {
   registry: PlatformRegistry
   taskRunner: TaskRunner
   updater: OnlineUpdater
+  dramaEngine: DramaPipelineEngine
 }
 
 export function broadcastToRenderers(channel: string, payload?: unknown): void {
@@ -36,7 +39,25 @@ export function broadcastToRenderers(channel: string, payload?: unknown): void {
 }
 
 export function registerIpcHandlers(deps: RegisterIpcDeps): void {
-  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater } = deps
+  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater, dramaEngine } =
+    deps
+
+  // ---- Auto Short-Drama Pipeline ----
+  ipcMain.handle('drama:getProgress', () => dramaEngine.getProgress())
+
+  ipcMain.handle('drama:startPipeline', async (_e, input: StartDramaPipelineInput) => {
+    return dramaEngine.runPipeline(input)
+  })
+
+  ipcMain.handle('dialog:pickDirectory', async (_e, title?: string) => {
+    const start = await resolveCloudDir(db.getSettings().cloudDriveDir)
+    const res = await dialog.showOpenDialog({
+      title: title || '选择原片剧集所在文件夹',
+      defaultPath: start || undefined,
+      properties: ['openDirectory']
+    })
+    return res.canceled || res.filePaths.length === 0 ? null : res.filePaths[0]
+  })
 
   // ---- Platforms ----
   ipcMain.handle('platforms:list', () => registry.listDescriptors())

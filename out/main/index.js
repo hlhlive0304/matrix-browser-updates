@@ -523,7 +523,7 @@ class LocalDatabase {
     };
   }
 }
-const execFileAsync$3 = util.promisify(child_process.execFile);
+const execFileAsync$4 = util.promisify(child_process.execFile);
 const SYSTEM_CHROME_CANDIDATES = [
   process.env["PROGRAMFILES"] ? path.join(process.env["PROGRAMFILES"], "Google", "Chrome", "Application", "chrome.exe") : "",
   process.env["PROGRAMFILES(X86)"] ? path.join(process.env["PROGRAMFILES(X86)"], "Google", "Chrome", "Application", "chrome.exe") : "",
@@ -754,9 +754,9 @@ class KernelManager {
   async extractArchive(zipPath, destDir) {
     fs.mkdirSync(destDir, { recursive: true });
     try {
-      await execFileAsync$3("tar.exe", ["-xf", zipPath, "-C", destDir]);
+      await execFileAsync$4("tar.exe", ["-xf", zipPath, "-C", destDir]);
     } catch {
-      await execFileAsync$3("powershell.exe", [
+      await execFileAsync$4("powershell.exe", [
         "-NoProfile",
         "-Command",
         `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`
@@ -1322,7 +1322,7 @@ function buildBrowserLaunchArgs(opts) {
   }
   return args;
 }
-const execFileAsync$2 = util.promisify(child_process.execFile);
+const execFileAsync$3 = util.promisify(child_process.execFile);
 async function tileProfileBrowserWindows(profilesRootDir) {
   if (process.platform !== "win32") {
     return 0;
@@ -1442,7 +1442,7 @@ public class MatrixWinTiler {
 $tiled = [MatrixWinTiler]::TileForPids($pidSet)
 Write-Output "TILED:$tiled"
 `;
-  const { stdout } = await execFileAsync$2(
+  const { stdout } = await execFileAsync$3(
     "powershell.exe",
     ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript],
     { timeout: 15e3 }
@@ -1450,7 +1450,7 @@ Write-Output "TILED:$tiled"
   const match = stdout.match(/TILED:(\d+)/);
   return match ? Number(match[1]) : 0;
 }
-const execFileAsync$1 = util.promisify(child_process.execFile);
+const execFileAsync$2 = util.promisify(child_process.execFile);
 const GLYPHS_5X7 = {
   "#": [
     "01010",
@@ -1830,7 +1830,7 @@ for ($attempt = 0; $attempt -lt 8; $attempt++) {
 Write-Output "ICON_APPLIED:0"
 `;
   try {
-    const { stdout } = await execFileAsync$1(
+    const { stdout } = await execFileAsync$2(
       "powershell.exe",
       ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript],
       { timeout: 15e3 }
@@ -3403,7 +3403,7 @@ class TikTokAdapter {
       25e3
     );
     if (captionEditor) {
-      const baseText = isPhotoMode ? task.description.trim() || task.title.trim() : [task.title.trim(), task.description.trim()].filter(Boolean).join(" - ");
+      const baseText = isPhotoMode ? task.description.trim() || task.title.trim() : [task.title.trim(), task.description.trim()].filter(Boolean).join("\n\n");
       log("info", "正在拟人化输入 TikTok 文案与 #话题标签...");
       await humanType(page, captionEditor, baseText.slice(0, 2e3), { clearExisting: true });
       for (const rawTag of task.tags) {
@@ -3960,7 +3960,7 @@ class TaskRunner {
     }
   }
 }
-const execFileAsync = util.promisify(child_process.execFile);
+const execFileAsync$1 = util.promisify(child_process.execFile);
 function compareSemver(a, b) {
   const pa = a.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
@@ -4233,9 +4233,9 @@ class OnlineUpdater {
   }
   async extractZip(zipPath, destDir) {
     try {
-      await execFileAsync("tar.exe", ["-xf", zipPath, "-C", destDir]);
+      await execFileAsync$1("tar.exe", ["-xf", zipPath, "-C", destDir]);
     } catch {
-      await execFileAsync("powershell.exe", [
+      await execFileAsync$1("powershell.exe", [
         "-NoProfile",
         "-Command",
         `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`
@@ -4320,6 +4320,441 @@ class OnlineUpdater {
     });
   }
 }
+const execFileAsync = util.promisify(child_process.execFile);
+const VIDEO_EXT_RE = /\.(mp4|mov|mkv|webm|ts)$/i;
+function listVideosRecursively(dir, maxDepth = 3) {
+  if (!fs.existsSync(dir) || maxDepth < 0) return [];
+  const results = [];
+  try {
+    for (const entry of fs.readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      try {
+        const st = fs.statSync(full);
+        if (st.isDirectory()) {
+          results.push(...listVideosRecursively(full, maxDepth - 1));
+        } else if (st.isFile() && VIDEO_EXT_RE.test(entry)) {
+          results.push(full);
+        }
+      } catch {
+      }
+    }
+  } catch {
+  }
+  return results.sort((a, b) => a.localeCompare(b, void 0, { numeric: true }));
+}
+async function resolveFfmpegPath() {
+  try {
+    const mod = await import("ffmpeg-static");
+    const p = mod.default || mod;
+    if (p && typeof p === "string" && fs.existsSync(p)) {
+      return p;
+    }
+  } catch {
+  }
+  return "ffmpeg";
+}
+class DramaPipelineEngine {
+  constructor(db, taskRunner, onProgress, onTasksCreated) {
+    this.db = db;
+    this.taskRunner = taskRunner;
+    this.onProgress = onProgress;
+    this.onTasksCreated = onTasksCreated;
+  }
+  progress = {
+    running: false,
+    stage: "idle",
+    percent: 0,
+    message: "就绪",
+    logs: []
+  };
+  getProgress() {
+    return { ...this.progress, logs: [...this.progress.logs] };
+  }
+  emit(patch, logLine) {
+    const nextLogs = logLine ? [...this.progress.logs, logLine] : this.progress.logs;
+    this.progress = {
+      ...this.progress,
+      ...patch,
+      logs: nextLogs
+    };
+    this.onProgress?.(this.getProgress());
+  }
+  async runPipeline(input) {
+    if (this.progress.running) {
+      throw new Error("当前已有一个全自动选剧剪辑任务正在运行，请等待其完成后再提交");
+    }
+    const { drama, targets } = input;
+    if (targets.length === 0) {
+      throw new Error("请至少勾选一个要发布的目标账号环境");
+    }
+    const workDir = path.join(
+      this.db.dataDir,
+      "drama-workspace",
+      `${drama.taskId}-${Date.now()}`
+    );
+    const rawDir = path.join(workDir, "raw");
+    const outDir = path.join(workDir, "output");
+    fs.mkdirSync(rawDir, { recursive: true });
+    fs.mkdirSync(outDir, { recursive: true });
+    this.progress = {
+      running: true,
+      stage: "downloading",
+      percent: 3,
+      message: `开始处理剧目《${drama.title}》...`,
+      logs: [`[${(/* @__PURE__ */ new Date()).toLocaleTimeString("zh-CN", { hour12: false })}] 启动全自动短剧流水线：${drama.title}`]
+    };
+    this.onProgress?.(this.getProgress());
+    try {
+      const ffmpegExe = await resolveFfmpegPath();
+      const needsShortVideo = targets.some((t) => t.platform !== "youtube");
+      const needsLongVideo = targets.some((t) => t.platform === "youtube");
+      const maxNeededEpisodes = needsLongVideo ? Math.max(2, input.youtubeMergeEpisodes || 8) : 3;
+      let episodeFiles = [];
+      if (input.localEpisodesDir && fs.existsSync(input.localEpisodesDir)) {
+        this.emit(
+          { stage: "downloading", percent: 12, message: "正在读取所选本地/云盘剧集目录..." },
+          `读取本地素材文件夹: ${input.localEpisodesDir}`
+        );
+        episodeFiles = listVideosRecursively(input.localEpisodesDir).slice(0, maxNeededEpisodes);
+      } else if (drama.episodeVideoUrls.length > 0) {
+        const toDownload = drama.episodeVideoUrls.slice(0, maxNeededEpisodes);
+        for (let i = 0; i < toDownload.length; i++) {
+          const ep = toDownload[i];
+          const destFile = path.join(rawDir, `ep_${String(ep.episode).padStart(3, "0")}.mp4`);
+          const pct = 5 + Math.round((i + 1) / toDownload.length * 35);
+          this.emit(
+            {
+              stage: "downloading",
+              percent: pct,
+              message: `正在高速下载原片第 ${ep.episode} 集 (${i + 1}/${toDownload.length})...`
+            },
+            `下载第 ${ep.episode} 集原片...`
+          );
+          if (/\.m3u8(\?|$)/i.test(ep.url)) {
+            await execFileAsync(
+              ffmpegExe,
+              [
+                "-y",
+                "-headers",
+                "Referer: https://haiwai.yd126.com/\r\n",
+                "-i",
+                ep.url,
+                "-c",
+                "copy",
+                destFile
+              ],
+              { timeout: 5 * 60 * 1e3, windowsHide: true }
+            );
+          } else {
+            await this.downloadFileWithReferer(ep.url, destFile);
+          }
+          episodeFiles.push(destFile);
+        }
+      } else if (drama.externalMaterialUrl && /\.zip(\?|$)/i.test(drama.externalMaterialUrl)) {
+        const zipPath = path.join(rawDir, "drama_bundle.zip");
+        this.emit(
+          { stage: "downloading", percent: 18, message: "正在下载剧方 .zip 原片资源包..." },
+          `检测到直链压缩包素材，开始下载: ${drama.externalMaterialUrl}`
+        );
+        await this.downloadFileWithReferer(drama.externalMaterialUrl, zipPath);
+        const extractDir = path.join(rawDir, "extracted");
+        fs.mkdirSync(extractDir, { recursive: true });
+        this.emit({ percent: 35, message: "正在解压剧集视频文件..." }, "解压剧方资源包...");
+        await execFileAsync("tar.exe", ["-xf", zipPath, "-C", extractDir], {
+          timeout: 3 * 60 * 1e3,
+          windowsHide: true
+        });
+        episodeFiles = listVideosRecursively(extractDir).slice(0, maxNeededEpisodes);
+      }
+      if (episodeFiles.length === 0) {
+        throw new Error(
+          drama.externalMaterialUrl ? `该剧场未提供直链视频流，仅提供外链网盘素材 (${drama.externalMaterialUrl})。请先下载到云盘或本地文件夹，并在右侧选择「补充本地/云盘原片目录」后再启动。` : "未能从当前详情页提取到可下载的剧集视频直链，请确认已进入有播放源的短剧详情页或手动指定原片目录。"
+        );
+      }
+      const coverPath = path.join(outDir, "cover.jpg");
+      if (drama.coverUrl && /^https?:\/\//i.test(drama.coverUrl)) {
+        await this.downloadFileWithReferer(drama.coverUrl, coverPath).catch(() => {
+        });
+      }
+      if (!fs.existsSync(coverPath)) {
+        await execFileAsync(
+          ffmpegExe,
+          ["-y", "-ss", "3", "-i", episodeFiles[0], "-frames:v", "1", "-q:v", "2", coverPath],
+          { timeout: 3e4, windowsHide: true }
+        ).catch(() => {
+        });
+      }
+      let shortOutputPath = "";
+      let longOutputPath = "";
+      const vfFilter = input.enableDeduplication ? "scale=iw*1.04:ih*1.04,crop=trunc(iw/1.04/2)*2:trunc(ih/1.04/2)*2,eq=contrast=1.03:saturation=1.05:brightness=0.01,setpts=PTS/1.03" : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
+      const afArgs = input.enableDeduplication ? ["-af", "atempo=1.03"] : [];
+      if (needsShortVideo) {
+        this.emit(
+          {
+            stage: "editing_short",
+            percent: 52,
+            message: "正在使用 FFmpeg 自动合成 <3 分钟悬念卡点切片并进行画幅/色彩/声纹去重..."
+          },
+          `开始合成 TikTok / Facebook 短视频成片（上限 ${input.shortCutMaxSeconds} 秒，开启深度去重: ${input.enableDeduplication ? "是" : "否"}）`
+        );
+        const shortEps = episodeFiles.slice(0, Math.min(3, episodeFiles.length));
+        const shortConcatTxt = path.join(workDir, "concat_short.txt");
+        fs.writeFileSync(
+          shortConcatTxt,
+          shortEps.map((p) => `file '${p.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`).join("\n"),
+          "utf8"
+        );
+        shortOutputPath = path.join(outDir, `short_dedup_${drama.taskId}.mp4`);
+        const maxSec = Math.max(30, Math.min(178, input.shortCutMaxSeconds || 135));
+        await execFileAsync(
+          ffmpegExe,
+          [
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            shortConcatTxt,
+            "-ss",
+            "1.2",
+            "-t",
+            String(maxSec),
+            "-vf",
+            vfFilter,
+            ...afArgs,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "23",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-map_metadata",
+            "-1",
+            "-movflags",
+            "+faststart",
+            shortOutputPath
+          ],
+          { timeout: 15 * 60 * 1e3, windowsHide: true }
+        );
+        this.emit({ percent: 70 }, `短视频高潮切片去重渲染完成: ${shortOutputPath}`);
+      }
+      if (needsLongVideo) {
+        this.emit(
+          {
+            stage: "editing_long",
+            percent: 76,
+            message: `正在使用 FFmpeg 将前 ${episodeFiles.length} 集免费集自动合并为 YouTube 中长视频并去重...`
+          },
+          `开始合成 YouTube 多集连播中长视频（共合并 ${episodeFiles.length} 集）...`
+        );
+        const longConcatTxt = path.join(workDir, "concat_long.txt");
+        fs.writeFileSync(
+          longConcatTxt,
+          episodeFiles.map((p) => `file '${p.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`).join("\n"),
+          "utf8"
+        );
+        longOutputPath = path.join(outDir, `youtube_compilation_${drama.taskId}.mp4`);
+        await execFileAsync(
+          ffmpegExe,
+          [
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            longConcatTxt,
+            "-ss",
+            "1.2",
+            "-vf",
+            vfFilter,
+            ...afArgs,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "24",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-map_metadata",
+            "-1",
+            "-movflags",
+            "+faststart",
+            longOutputPath
+          ],
+          { timeout: 35 * 60 * 1e3, windowsHide: true }
+        );
+        this.emit({ percent: 92 }, `YouTube 多集合集长视频渲染完成: ${longOutputPath}`);
+      }
+      this.emit(
+        {
+          stage: "dispatching",
+          percent: 96,
+          message: "正在按各平台归因规则生成专属链接/口令发布任务并启动自动上传..."
+        },
+        "正在向目标防关联账号环境派发自动化发布任务..."
+      );
+      const createdTaskIds = [];
+      const theaterTag = (drama.theaterName || "").replace(/[^a-zA-Z0-9]/g, "");
+      const baseTags = ["drama", "ShortDrama", "movie", "tvseries", ...theaterTag ? [theaterTag] : []];
+      for (const target of targets) {
+        const plat = target.platform;
+        const spread = this.pickSpreadForPlatform(drama, plat);
+        const { title, description } = this.composePlatformCopy(
+          drama,
+          plat,
+          spread,
+          input.hideTitleOnTikTok
+        );
+        const isYt = plat === "youtube";
+        const task = this.db.createTask({
+          title,
+          description,
+          tags: baseTags,
+          contentType: isYt ? "long_video" : "short_video",
+          mediaPaths: [isYt ? longOutputPath : shortOutputPath],
+          coverPath: fs.existsSync(coverPath) ? coverPath : void 0,
+          platform: target.platform,
+          profileId: target.profileId,
+          visibility: input.visibility || "public"
+        });
+        createdTaskIds.push(task.id);
+      }
+      this.onTasksCreated?.();
+      this.taskRunner.triggerImmediateTick();
+      this.emit(
+        {
+          running: false,
+          stage: "done",
+          percent: 100,
+          message: `全自动剪辑完成！已派发 ${createdTaskIds.length} 个自动发布任务正在后台上传发布`,
+          createdTaskIds
+        },
+        `已成功派发 ${createdTaskIds.length} 个平台自动发布任务，浏览器队列已接管自动上传直至发布完成！`
+      );
+      return createdTaskIds;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.emit(
+        {
+          running: false,
+          stage: "error",
+          error: msg,
+          message: `流水线中断: ${msg}`
+        },
+        `错误: ${msg}`
+      );
+      throw err;
+    }
+  }
+  pickSpreadForPlatform(drama, platform) {
+    const map = drama.spreadByPlatform || {};
+    if (map[platform]) return map[platform];
+    const fallback = map.facebook || map.tiktok || map.youtube || map.instagram;
+    return fallback || {
+      platform
+    };
+  }
+  composePlatformCopy(drama, platform, spread, hideTitleOnTikTok) {
+    const code = spread.promoCode?.trim() || "";
+    const link = spread.dramaLink?.trim() || spread.appLink?.trim() || "";
+    const rawOfficialCopy = spread.promoCopywriting?.trim() || "";
+    const appName = drama.theaterName?.trim() || "ShortDrama";
+    if (platform === "tiktok") {
+      if (hideTitleOnTikTok) {
+        const hookTitle = code ? `Wait till the end... 😱 Search code "${code}" on ${appName} to watch the full story!` : `Wait for the twist at the end! 😱🔥`;
+        let safeCopy = rawOfficialCopy;
+        if (drama.title && safeCopy) {
+          safeCopy = safeCopy.split(drama.title).join("this drama");
+        }
+        if (!safeCopy) {
+          safeCopy = code ? `Install "${appName}" app & search code "${code}" to watch all episodes!${link ? `
+🔗 ${link}` : ""}` : link ? `Watch full series here 👇
+${link}` : drama.synopsis || "";
+        }
+        return { title: hookTitle.slice(0, 90), description: safeCopy };
+      }
+      return {
+        title: `${drama.title}${code ? ` (Code: ${code})` : ""}`.slice(0, 90),
+        description: rawOfficialCopy || [
+          link ? `👇Watch the full
+🔗${link}` : "",
+          code ? `Search "${code}" on ${appName} to view the whole series!` : "",
+          drama.synopsis || ""
+        ].filter(Boolean).join("\n")
+      };
+    }
+    if (platform === "youtube") {
+      const ytTitle = `${drama.title} | Full Episodes Preview${code ? ` (Code: ${code})` : ""}`.slice(
+        0,
+        98
+      );
+      const ytDesc = rawOfficialCopy || [
+        link ? `👇 Watch the full drama series here:
+🔗 ${link}` : "",
+        spread.appLink && spread.appLink !== link ? `📱 Download App: ${spread.appLink}` : "",
+        code ? `🔑 Or install "${appName}" and search code: "${code}"` : "",
+        drama.synopsis ? `
+📖 Storyline:
+${drama.synopsis}` : ""
+      ].filter(Boolean).join("\n");
+      return { title: ytTitle, description: ytDesc };
+    }
+    const fbTitle = hideTitleOnTikTok ? "" : drama.title;
+    const fbDesc = rawOfficialCopy || [
+      link ? `👇Watch the full
+🔗${link}` : "",
+      code ? `look up "${code}", and view the whole series!` : "",
+      drama.synopsis ? `🌟 ${drama.synopsis}` : ""
+    ].filter(Boolean).join("\n");
+    return { title: fbTitle, description: fbDesc };
+  }
+  downloadFileWithReferer(url2, destPath) {
+    return new Promise((resolve, reject) => {
+      const doGet = (targetUrl) => {
+        const client = targetUrl.startsWith("https:") ? https : http;
+        const req = client.get(
+          targetUrl,
+          {
+            headers: {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36",
+              Referer: "https://haiwai.yd126.com/"
+            }
+          },
+          (res) => {
+            if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+              doGet(res.headers.location);
+              return;
+            }
+            if (res.statusCode !== 200) {
+              reject(new Error(`下载素材失败 (HTTP ${res.statusCode})`));
+              return;
+            }
+            const out = fs.createWriteStream(destPath);
+            res.pipe(out);
+            out.on("finish", () => out.close(() => resolve()));
+            out.on("error", reject);
+          }
+        );
+        req.setTimeout(9e4, () => req.destroy(new Error("素材下载连接超时")));
+        req.on("error", reject);
+      };
+      doGet(url2);
+    });
+  }
+}
 const MY_DRIVE_NAMES = ["My Drive", "我的云端硬盘", "我的雲端硬碟"];
 const MEDIA_IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 function isDir(p) {
@@ -4395,7 +4830,20 @@ function broadcastToRenderers(channel, payload) {
   }
 }
 function registerIpcHandlers(deps) {
-  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater } = deps;
+  const { db, kernelManager, proxyBridge, launcher, registry, taskRunner, updater, dramaEngine } = deps;
+  electron.ipcMain.handle("drama:getProgress", () => dramaEngine.getProgress());
+  electron.ipcMain.handle("drama:startPipeline", async (_e, input) => {
+    return dramaEngine.runPipeline(input);
+  });
+  electron.ipcMain.handle("dialog:pickDirectory", async (_e, title) => {
+    const start = await resolveCloudDir(db.getSettings().cloudDriveDir);
+    const res = await electron.dialog.showOpenDialog({
+      title: title || "选择原片剧集所在文件夹",
+      defaultPath: start || void 0,
+      properties: ["openDirectory"]
+    });
+    return res.canceled || res.filePaths.length === 0 ? null : res.filePaths[0];
+  });
   electron.ipcMain.handle("platforms:list", () => registry.listDescriptors());
   electron.ipcMain.handle("profiles:list", () => launcher.listProfilesWithRuntime());
   electron.ipcMain.handle("profiles:create", (_e, input) => {
@@ -4647,7 +5095,8 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       sandbox: false,
-      contextIsolation: true
+      contextIsolation: true,
+      webviewTag: true
     }
   });
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -4660,6 +5109,18 @@ function createWindow() {
     void mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
   }
 }
+electron.app.on("web-contents-created", (_event, contents) => {
+  if (contents.getType() === "webview") {
+    contents.setWindowOpenHandler((details) => {
+      if (details.url.includes("yd126.com")) {
+        void contents.loadURL(details.url);
+        return { action: "deny" };
+      }
+      void electron.shell.openExternal(details.url);
+      return { action: "deny" };
+    });
+  }
+});
 electron.app.whenReady().then(() => {
   const dataDir = resolveAppDataDirectory();
   const db = new LocalDatabase(dataDir);
@@ -4677,6 +5138,16 @@ electron.app.whenReady().then(() => {
   const updater = new OnlineUpdater(dataDir, (uState) => {
     broadcastToRenderers("event:updaterChanged", uState);
   });
+  const dramaEngine = new DramaPipelineEngine(
+    db,
+    taskRunner,
+    (prog) => {
+      broadcastToRenderers("event:dramaProgress", prog);
+    },
+    () => {
+      broadcastToRenderers("event:tasksChanged");
+    }
+  );
   launcherRef = launcher;
   taskRunnerRef = taskRunner;
   registerIpcHandlers({
@@ -4686,7 +5157,8 @@ electron.app.whenReady().then(() => {
     launcher,
     registry,
     taskRunner,
-    updater
+    updater,
+    dramaEngine
   });
   taskRunner.start();
   createWindow();

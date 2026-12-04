@@ -7,6 +7,7 @@ import { BrowserLauncher } from './browser/launcher'
 import { createPlatformRegistry } from './automation/adapters'
 import { TaskRunner } from './automation/task-runner'
 import { OnlineUpdater } from './updater/online-updater'
+import { DramaPipelineEngine } from './drama/pipeline-engine'
 import { broadcastToRenderers, registerIpcHandlers } from './ipc'
 
 let mainWindow: BrowserWindow | null = null
@@ -34,7 +35,8 @@ function createWindow(): void {
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
-      contextIsolation: true
+      contextIsolation: true,
+      webviewTag: true
     }
   })
 
@@ -49,6 +51,19 @@ function createWindow(): void {
     void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 }
+
+app.on('web-contents-created', (_event, contents) => {
+  if (contents.getType() === 'webview') {
+    contents.setWindowOpenHandler((details) => {
+      if (details.url.includes('yd126.com')) {
+        void contents.loadURL(details.url)
+        return { action: 'deny' }
+      }
+      void shell.openExternal(details.url)
+      return { action: 'deny' }
+    })
+  }
+})
 
 app.whenReady().then(() => {
   const dataDir = resolveAppDataDirectory()
@@ -68,6 +83,16 @@ app.whenReady().then(() => {
   const updater = new OnlineUpdater(dataDir, (uState) => {
     broadcastToRenderers('event:updaterChanged', uState)
   })
+  const dramaEngine = new DramaPipelineEngine(
+    db,
+    taskRunner,
+    (prog) => {
+      broadcastToRenderers('event:dramaProgress', prog)
+    },
+    () => {
+      broadcastToRenderers('event:tasksChanged')
+    }
+  )
 
   launcherRef = launcher
   taskRunnerRef = taskRunner
@@ -79,7 +104,8 @@ app.whenReady().then(() => {
     launcher,
     registry,
     taskRunner,
-    updater
+    updater,
+    dramaEngine
   })
 
   taskRunner.start()

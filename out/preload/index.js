@@ -25,6 +25,10 @@ const matrixApi = {
   checkSavedProxy: (proxyId) => electron.ipcRenderer.invoke("proxies:checkSaved", proxyId),
   checkInlineProxy: (upstream) => electron.ipcRenderer.invoke("proxies:checkInline", upstream),
   deleteProxy: (proxyId) => electron.ipcRenderer.invoke("proxies:delete", proxyId),
+  // Auto Short-Drama Pipeline
+  getDramaProgress: () => electron.ipcRenderer.invoke("drama:getProgress"),
+  startDramaPipeline: (input) => electron.ipcRenderer.invoke("drama:startPipeline", input),
+  pickDirectory: (title) => electron.ipcRenderer.invoke("dialog:pickDirectory", title),
   // Publish Tasks
   listTasks: () => electron.ipcRenderer.invoke("tasks:list"),
   createTasksBatch: (input) => electron.ipcRenderer.invoke("tasks:createBatch", input),
@@ -70,6 +74,11 @@ const matrixApi = {
     const handler = (_e, state) => cb(state);
     electron.ipcRenderer.on("event:updaterChanged", handler);
     return () => electron.ipcRenderer.removeListener("event:updaterChanged", handler);
+  },
+  onDramaProgress: (cb) => {
+    const handler = (_e, prog) => cb(prog);
+    electron.ipcRenderer.on("event:dramaProgress", handler);
+    return () => electron.ipcRenderer.removeListener("event:dramaProgress", handler);
   }
 };
 electron.contextBridge.exposeInMainWorld("matrixApi", matrixApi);

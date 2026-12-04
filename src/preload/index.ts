@@ -4,12 +4,14 @@ import type {
   BrowserProfile,
   CreateProfileInput,
   CreatePublishTasksBatchInput,
+  DramaPipelineProgress,
   InlineProxy,
   KernelInfo,
   PlatformDescriptor,
   ProxyCheckResult,
   ProxyConfig,
   PublishTask,
+  StartDramaPipelineInput,
   UpdateProfileInput,
   UpdateState
 } from '@shared/types'
@@ -63,6 +65,14 @@ export const matrixApi = {
     ipcRenderer.invoke('proxies:checkInline', upstream),
   deleteProxy: (proxyId: string): Promise<boolean> =>
     ipcRenderer.invoke('proxies:delete', proxyId),
+
+  // Auto Short-Drama Pipeline
+  getDramaProgress: (): Promise<DramaPipelineProgress> =>
+    ipcRenderer.invoke('drama:getProgress'),
+  startDramaPipeline: (input: StartDramaPipelineInput): Promise<string[]> =>
+    ipcRenderer.invoke('drama:startPipeline', input),
+  pickDirectory: (title?: string): Promise<string | null> =>
+    ipcRenderer.invoke('dialog:pickDirectory', title),
 
   // Publish Tasks
   listTasks: (): Promise<PublishTask[]> => ipcRenderer.invoke('tasks:list'),
@@ -123,6 +133,11 @@ export const matrixApi = {
     const handler = (_e: unknown, state: UpdateState): void => cb(state)
     ipcRenderer.on('event:updaterChanged', handler)
     return () => ipcRenderer.removeListener('event:updaterChanged', handler)
+  },
+  onDramaProgress: (cb: (prog: DramaPipelineProgress) => void): (() => void) => {
+    const handler = (_e: unknown, prog: DramaPipelineProgress): void => cb(prog)
+    ipcRenderer.on('event:dramaProgress', handler)
+    return () => ipcRenderer.removeListener('event:dramaProgress', handler)
   }
 }
 

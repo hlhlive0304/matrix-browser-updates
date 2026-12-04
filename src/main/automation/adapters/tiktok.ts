@@ -122,7 +122,7 @@ export class TikTokAdapter implements IPlatformAdapter {
     if (captionEditor) {
       const baseText = isPhotoMode
         ? task.description.trim() || task.title.trim()
-        : [task.title.trim(), task.description.trim()].filter(Boolean).join(' - ')
+        : [task.title.trim(), task.description.trim()].filter(Boolean).join('\n\n')
 
       log('info', '正在拟人化输入 TikTok 文案与 #话题标签...')
       await humanType(page, captionEditor, baseText.slice(0, 2000), { clearExisting: true })

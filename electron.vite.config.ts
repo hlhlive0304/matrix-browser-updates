@@ -13,7 +13,7 @@ export default defineConfig({
     },
     build: {
       rollupOptions: {
-        external: ['node:sqlite', 'patchright']
+        external: ['node:sqlite', 'patchright', 'ffmpeg-static']
       }
     }
   },

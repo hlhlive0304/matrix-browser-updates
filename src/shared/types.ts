@@ -234,3 +234,56 @@ export interface CookieItem {
   secure?: boolean
   sameSite?: 'Strict' | 'Lax' | 'None' | string
 }
+
+// ==================== Auto Short-Drama Pipeline (haiwai.yd126.com) ====================
+
+export interface PlatformSpreadMaterial {
+  platform: 'tiktok' | 'youtube' | 'facebook' | 'instagram'
+  dramaLink?: string
+  appLink?: string
+  promoCode?: string
+  promoCopywriting?: string
+}
+
+export interface ExtractedDramaInfo {
+  taskId: string
+  title: string
+  chineseTitle?: string
+  theaterName?: string
+  language?: string
+  synopsis?: string
+  coverUrl?: string
+  externalMaterialUrl?: string
+  episodeVideoUrls: Array<{ episode: number; url: string }>
+  spreadByPlatform: Partial<Record<'tiktok' | 'youtube' | 'facebook' | 'instagram', PlatformSpreadMaterial>>
+  sourcePageUrl: string
+}
+
+export interface StartDramaPipelineInput {
+  drama: ExtractedDramaInfo
+  /** Optional fallback local/cloud folder if the theater only provides external netdisk links */
+  localEpisodesDir?: string
+  /** Hide original drama title on TikTok to protect search-code attribution (<1000 followers rule) */
+  hideTitleOnTikTok: boolean
+  /** Max duration in seconds for TikTok & Facebook short cut (default 135s, < 3 mins per SOP) */
+  shortCutMaxSeconds: number
+  /** Max number of free episodes to merge for YouTube long compilation (default 8) */
+  youtubeMergeEpisodes: number
+  /** Apply FFmpeg anti-duplication filters (crop 4%, color eq, 1.03x speed, strip metadata) */
+  enableDeduplication: boolean
+  visibility: 'public' | 'unlisted' | 'private'
+  targets: Array<{
+    profileId: string
+    platform: string
+  }>
+}
+
+export interface DramaPipelineProgress {
+  running: boolean
+  stage: 'idle' | 'downloading' | 'editing_short' | 'editing_long' | 'dispatching' | 'done' | 'error'
+  percent: number
+  message: string
+  logs: string[]
+  error?: string
+  createdTaskIds?: string[]
+}

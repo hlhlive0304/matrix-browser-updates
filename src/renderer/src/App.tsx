@@ -7,7 +7,8 @@ import {
   Cpu,
   ShieldCheck,
   AlertTriangle,
-  ArrowUpCircle
+  ArrowUpCircle,
+  Clapperboard
 } from 'lucide-react'
 import type {
   AppSettings,
@@ -19,12 +20,13 @@ import type {
   UpdateState
 } from '@shared/types'
 import { ProfilesPage } from './pages/ProfilesPage'
+import { DramaHallPage } from './pages/DramaHallPage'
 import { PublishPage } from './pages/PublishPage'
 import { TasksPage } from './pages/TasksPage'
 import { ProxiesPage } from './pages/ProxiesPage'
 import { SettingsPage } from './pages/SettingsPage'
 
-export type NavTab = 'profiles' | 'publish' | 'tasks' | 'proxies' | 'settings'
+export type NavTab = 'profiles' | 'drama_hall' | 'publish' | 'tasks' | 'proxies' | 'settings'
 
 export interface ToastMessage {
   id: number
@@ -129,8 +131,13 @@ export default function App(): React.JSX.Element {
       badgeHighlight: 'indigo'
     },
     {
+      id: 'drama_hall',
+      label: '选剧全自动发布',
+      icon: <Clapperboard className="w-4 h-4 text-emerald-400" />
+    },
+    {
       id: 'publish',
-      label: '自动发布台',
+      label: '手动素材发布台',
       icon: <Send className="w-4 h-4" />
     },
     {
@@ -296,7 +303,21 @@ export default function App(): React.JSX.Element {
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div
+          className={
+            activeTab === 'drama_hall'
+              ? 'flex-1 overflow-hidden p-4'
+              : 'flex-1 overflow-y-auto p-6'
+          }
+        >
+          {activeTab === 'drama_hall' && (
+            <DramaHallPage
+              profiles={profiles}
+              platforms={platforms}
+              onNavigateTasks={() => setActiveTab('tasks')}
+              notify={notify}
+            />
+          )}
           {activeTab === 'profiles' && (
             <ProfilesPage
               profiles={profiles}

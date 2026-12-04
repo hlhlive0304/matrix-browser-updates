@@ -15,6 +15,7 @@ import { buildBrowserLaunchArgs } from './fingerprint'
 import { tileProfileBrowserWindows } from './window-tiler'
 import { applyCustomIconToProfileWindow, ensureProfileBadgeIcon } from './profile-icon'
 import { customizeProfileBeforeLaunch } from './profile-customizer'
+import { clearStaleDevToolsPortFile, startTranslatorWatcher } from './page-translator'
 import { writeStartPage } from './start-page'
 import { existsSync, readdirSync } from 'fs'
 
@@ -172,6 +173,7 @@ export class BrowserLauncher {
 
     const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber)
     customizeProfileBeforeLaunch(userDataDir, profile)
+    clearStaleDevToolsPortFile(userDataDir)
 
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
@@ -194,10 +196,16 @@ export class BrowserLauncher {
     const extraUrls = hasSavedSession ? [] : !profile.lastOpenedAt ? urls : [urls[0]]
     const restoreArgs = hasSavedSession ? ['--restore-last-session'] : []
 
-    const proc = spawn(exePath, [...args, ...restoreArgs, startPageUrl, ...extraUrls], {
-      detached: false,
-      stdio: 'ignore'
-    })
+    const proc = spawn(
+      exePath,
+      [...args, '--remote-debugging-port=0', ...restoreArgs, startPageUrl, ...extraUrls],
+      {
+        detached: false,
+        stdio: 'ignore'
+      }
+    )
+
+    const stopTranslator = startTranslatorWatcher(userDataDir)
 
     // Asynchronously apply distinct Emerald-Teal numbered taskbar & window icon once window appears
     void applyCustomIconToProfileWindow({
@@ -211,6 +219,7 @@ export class BrowserLauncher {
     this.onStatusChange?.()
 
     const cleanup = async (): Promise<void> => {
+      stopTranslator()
       const cur = this.sessions.get(profileId)
       if (cur && cur.mode === 'running_manual' && cur.proc === proc) {
         this.sessions.delete(profileId)

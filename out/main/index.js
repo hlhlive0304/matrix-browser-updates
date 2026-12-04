@@ -1840,203 +1840,447 @@ Write-Output "ICON_APPLIED:0"
     return false;
   }
 }
-function buildChineseTranslatorBookmarklet() {
-  const dictEntries = [
-    // TikTok Studio Navigation & Dashboard (matching user's exact screenshot!)
-    ["TikTok Studio", "TikTok 创作者中心"],
-    ["Upload", "上传作品"],
-    ["MANAGE", "内容管理"],
-    ["Home", "首页概览"],
-    ["Posts", "作品列表"],
-    ["Analytics", "数据分析"],
-    ["Comments", "评论管理"],
-    ["TOOLS", "创作工具"],
-    ["Inspiration", "创作灵感"],
-    ["Monetization", "创作者变现"],
-    ["Creator Academy", "创作者学院"],
-    ["Royalty-free sounds", "免版税音乐库"],
-    ["OTHERS", "其他"],
-    ["Feedback", "意见反馈"],
-    ["Back to TikTok", "返回 TikTok 主站"],
-    ["Key metrics", "核心数据指标"],
-    ["Last 7 days", "最近 7 天"],
-    ["Last 28 days", "最近 28 天"],
-    ["Last 60 days", "最近 60 天"],
-    ["Video views", "视频播放量"],
-    ["Profile views", "主页访问量"],
-    ["Likes", "点赞数"],
-    ["Shares", "分享数"],
-    ["Followers", "粉丝数"],
-    ["Following", "关注数"],
-    ["Est. rewards", "预估收益"],
-    ["Recent posts", "近期发布作品"],
-    ["No posts yet", "暂无已发布作品"],
-    ["Latest comments", "最新评论"],
-    ["No comments yet", "暂无评论"],
-    ["Knowledge for you", "创作干货推荐"],
-    ["Trending", "热门趋势"],
-    ["Recommended", "为你推荐"],
-    // TikTok Upload Page
-    ["Select video to upload", "选择要上传的视频"],
-    ["Select video", "选择视频文件"],
-    ["Or drag and drop a file", "或将视频/图片文件拖放到此处"],
-    ["Select files", "选择本地文件"],
-    ["Description", "作品文案描述"],
-    ["Hashtags", "话题标签"],
-    ["Mention", "提及用户"],
-    ["Cover", "视频封面"],
-    ["Edit cover", "编辑封面"],
-    ["Who can watch this video", "谁可以看此视频"],
-    ["Everyone", "所有人公开可见"],
-    ["Friends", "仅互关好友"],
-    ["Only you", "仅自己私密可见"],
-    ["When to post", "发布时间设置"],
-    ["Now", "立即发布"],
-    ["Schedule", "定时发布"],
-    ["Post", "立即发布"],
-    ["Discard", "放弃编辑"],
-    ["Save draft", "保存草稿"],
-    ["Run a copyright check", "开启版权音乐检测"],
-    ["Show more", "展开更多设置"],
-    ["Show less", "收起设置"],
-    ["Allow users to", "允许观众进行以下互动"],
-    ["Comment", "评论"],
-    ["Duet", "合拍 (Duet)"],
-    ["Stitch", "拼接 (Stitch)"],
-    ["Replace", "更换文件"],
-    // YouTube & YouTube Studio
-    ["YouTube Studio", "YouTube 工作室"],
-    ["Dashboard", "控制面板"],
-    ["Content", "内容管理"],
-    ["Playlists", "播放列表"],
-    ["Subtitles", "字幕管理"],
-    ["Copyright", "版权检测"],
-    ["Earn", "创收变现"],
-    ["Customization", "频道定制"],
-    ["Audio library", "音频曲库"],
-    ["Settings", "设置"],
-    ["Send feedback", "发送反馈"],
-    ["Create", "创建"],
-    ["Upload videos", "上传视频"],
-    ["Go live", "开始直播"],
-    ["Create post", "发布社区帖子"],
-    ["Details", "详细信息"],
-    ["Video elements", "视频元素"],
-    ["Checks", "版权与合规定检"],
-    ["Visibility", "公开范围"],
-    ["Title (required)", "标题（必填）"],
-    ["Thumbnail", "视频缩略图封面"],
-    ["Upload file", "上传文件"],
-    ["Audience", "受众设置"],
-    ["Yes, it's made for kids", "是，内容面向儿童"],
-    ["No, it's not made for kids", "否，内容不是面向儿童的"],
-    ["Next", "下一步"],
-    ["Back", "上一步"],
-    ["Save", "保存并发布"],
-    ["Publish", "立即发布"],
-    ["Public", "公开"],
-    ["Unlisted", "不公开列出"],
-    ["Private", "私享（仅自己可见）"],
-    ["Channel analytics", "频道数据分析"],
-    ["Current subscribers", "当前订阅者人数"],
-    ["Summary", "数据摘要"],
-    ["Views", "观看次数"],
-    ["Watch time (hours)", "观看时长（小时）"],
-    ["Subscribers", "订阅者"],
-    // Facebook & Reels
-    ["Create reel", "创建 Reels 短视频"],
-    ["Create post", "创建帖子"],
-    ["Photo/video", "照片 / 视频"],
-    ["Live video", "直播视频"],
-    ["Professional dashboard", "专业控制面板"],
-    ["Ad Center", "广告中心"],
-    ["Meta Business Suite", "Meta 商务管理套件"],
-    ["Switch Now", "立即切换主页身份"],
-    ["Notifications", "通知"],
-    ["Messages", "消息"],
-    ["Saved", "收藏夹"],
-    // General Common Web Controls
-    ["Sign in", "登录"],
-    ["Log in", "登录"],
-    ["Log out", "退出登录"],
-    ["Sign out", "退出登录"],
-    ["Search", "搜索"],
-    ["Cancel", "取消"],
-    ["Confirm", "确认"],
-    ["Delete", "删除"],
-    ["Edit", "编辑"],
-    ["Close", "关闭"],
-    ["Done", "完成"],
-    ["Loading...", "正在加载..."],
-    ["New Tab", "新标签页"]
-  ];
-  const dictJson = JSON.stringify(Object.fromEntries(dictEntries));
-  const jsCode = `(function(){
-    var D=${dictJson};
-    var lowerMap={};
-    Object.keys(D).forEach(function(k){lowerMap[k.toLowerCase()]=D[k];});
-    if(window.__matrixZhActive){
-      window.__matrixZhActive=false;
-      if(window.__matrixZhObs){window.__matrixZhObs.disconnect();window.__matrixZhObs=null;}
-      document.querySelectorAll('[data-mx-orig]').forEach(function(el){
-        if(el.childNodes.length===1&&el.childNodes[0].nodeType===3){
-          el.childNodes[0].nodeValue=el.getAttribute('data-mx-orig');
+const TRANSLATE_SIGNAL_TOKEN = "[MX_ZH]";
+const translationCache = /* @__PURE__ */ new Map();
+const MAX_CACHE_SIZE = 4e3;
+function setCachedTranslation(src, dst) {
+  if (translationCache.size >= MAX_CACHE_SIZE) {
+    const firstKey = translationCache.keys().next().value;
+    if (firstKey !== void 0) translationCache.delete(firstKey);
+  }
+  translationCache.set(src, dst);
+}
+function postTranslateChunk(chunk) {
+  return new Promise((resolve, reject) => {
+    const body = chunk.map((t) => `q=${encodeURIComponent(t)}`).join("&");
+    const req = https.request(
+      "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=zh-CN",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          "Content-Length": Buffer.byteLength(body),
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
         }
-        el.removeAttribute('data-mx-orig');
+      },
+      (res) => {
+        if (res.statusCode !== 200) {
+          reject(new Error(`Translate HTTP ${res.statusCode}`));
+          return;
+        }
+        const bufs = [];
+        res.on("data", (c) => bufs.push(c));
+        res.on("end", () => {
+          try {
+            const parsed = JSON.parse(Buffer.concat(bufs).toString("utf8"));
+            if (!Array.isArray(parsed)) {
+              reject(new Error("Unexpected translate response structure"));
+              return;
+            }
+            const out = parsed.map((entry, idx) => {
+              if (Array.isArray(entry) && typeof entry[0] === "string") {
+                return entry[0];
+              }
+              if (typeof entry === "string") {
+                return entry;
+              }
+              return chunk[idx];
+            });
+            resolve(out);
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+    );
+    req.setTimeout(12e3, () => req.destroy(new Error("Translate request timeout")));
+    req.on("error", reject);
+    req.write(body);
+    req.end();
+  });
+}
+async function translateBatchToChinese(texts) {
+  const result = {};
+  const uncached = [];
+  for (const raw of texts) {
+    const t = raw.trim();
+    if (!t) continue;
+    const hit = translationCache.get(t);
+    if (hit !== void 0) {
+      result[t] = hit;
+    } else {
+      uncached.push(t);
+    }
+  }
+  const uniqueUncached = Array.from(new Set(uncached));
+  if (uniqueUncached.length === 0) return result;
+  const chunks = [];
+  let current = [];
+  let currentLen = 0;
+  for (const item of uniqueUncached) {
+    if (current.length >= 30 || current.length > 0 && currentLen + item.length > 3800) {
+      chunks.push(current);
+      current = [];
+      currentLen = 0;
+    }
+    current.push(item);
+    currentLen += item.length;
+  }
+  if (current.length > 0) chunks.push(current);
+  const concurrency = 3;
+  for (let i = 0; i < chunks.length; i += concurrency) {
+    const slice = chunks.slice(i, i + concurrency);
+    await Promise.all(
+      slice.map(async (ch) => {
+        try {
+          const translated = await postTranslateChunk(ch);
+          for (let k = 0; k < ch.length; k++) {
+            const dst = translated[k] || ch[k];
+            result[ch[k]] = dst;
+            setCachedTranslation(ch[k], dst);
+          }
+        } catch {
+        }
+      })
+    );
+  }
+  return result;
+}
+function clearStaleDevToolsPortFile(userDataDir) {
+  const portFile = path.join(userDataDir, "DevToolsActivePort");
+  try {
+    if (fs.existsSync(portFile)) fs.unlinkSync(portFile);
+  } catch {
+  }
+}
+function fetchLocalJson(url2) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url2, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => {
+        try {
+          resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+        } catch (e) {
+          reject(e);
+        }
       });
-      var b=document.getElementById('__mx_zh_badge');
-      if(b)b.remove();
+    });
+    req.setTimeout(2500, () => req.destroy(new Error("timeout")));
+    req.on("error", reject);
+  });
+}
+function evalInPageWs(wsUrl, expression) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    let settled = false;
+    const finish = (err, val = "") => {
+      if (settled) return;
+      settled = true;
+      try {
+        ws.close();
+      } catch {
+      }
+      if (err) reject(err);
+      else resolve(val);
+    };
+    const timer = setTimeout(() => finish(new Error("CDP eval timeout")), 12e3);
+    ws.onopen = () => {
+      ws.send(
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: { expression, returnByValue: true }
+        })
+      );
+    };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(String(ev.data));
+        if (msg.id === 1) {
+          clearTimeout(timer);
+          const resObj = msg.result?.result;
+          finish(void 0, resObj?.value !== void 0 ? String(resObj.value) : "");
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        finish(e instanceof Error ? e : new Error(String(e)));
+      }
+    };
+    ws.onerror = () => {
+      clearTimeout(timer);
+      finish(new Error("WebSocket error"));
+    };
+  });
+}
+function startTranslatorWatcher(userDataDir) {
+  let disposed = false;
+  let pollTimer = null;
+  const processingTargets = /* @__PURE__ */ new Set();
+  const translateTarget = async (targetId, pageWsUrl) => {
+    if (processingTargets.has(targetId) || disposed) return;
+    processingTargets.add(targetId);
+    try {
+      const rawJson = await evalInPageWs(
+        pageWsUrl,
+        'typeof window.__mxTakePendingTexts === "function" ? JSON.stringify(window.__mxTakePendingTexts()) : "[]"'
+      );
+      const texts = JSON.parse(rawJson || "[]");
+      const map = Array.isArray(texts) && texts.length > 0 ? await translateBatchToChinese(texts) : {};
+      const mapLiteral = JSON.stringify(map);
+      await evalInPageWs(
+        pageWsUrl,
+        `if (typeof window.__mxApplyTranslatedMap === "function") { window.__mxApplyTranslatedMap(${mapLiteral}); }`
+      );
+    } catch {
+    } finally {
+      processingTargets.delete(targetId);
+    }
+  };
+  void (async () => {
+    const portFile = path.join(userDataDir, "DevToolsActivePort");
+    for (let i = 0; i < 35; i++) {
+      if (disposed) return;
+      if (fs.existsSync(portFile)) break;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    if (disposed || !fs.existsSync(portFile)) return;
+    let port = 0;
+    try {
+      const lines = fs.readFileSync(portFile, "utf8").trim().split(/\r?\n/);
+      port = Number(lines[0]?.trim() || 0);
+    } catch {
       return;
     }
-    function isEditable(el){
-      while(el){
-        if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.isContentEditable)return true;
-        el=el.parentElement;
+    if (!port) return;
+    const listUrl = `http://127.0.0.1:${port}/json`;
+    pollTimer = setInterval(async () => {
+      if (disposed) return;
+      try {
+        const targets = await fetchLocalJson(listUrl);
+        for (const t of targets) {
+          if (t.type === "page" && typeof t.title === "string" && t.title.includes(TRANSLATE_SIGNAL_TOKEN) && typeof t.webSocketDebuggerUrl === "string") {
+            void translateTarget(String(t.id), t.webSocketDebuggerUrl);
+          }
+        }
+      } catch {
+      }
+    }, 380);
+  })();
+  return () => {
+    disposed = true;
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  };
+}
+function buildChineseTranslatorBookmarklet() {
+  const quickDict = {
+    "TikTok Studio": "TikTok 创作者中心",
+    Upload: "上传作品",
+    Home: "首页",
+    Posts: "作品列表",
+    Analytics: "数据分析",
+    Comments: "评论管理",
+    Inspiration: "创作灵感",
+    Monetization: "创作者变现",
+    Feedback: "意见反馈",
+    Account: "账户主页",
+    "Your info": "你的信息",
+    Subscriptions: "订阅服务",
+    Devices: "设备管理",
+    Security: "安全中心",
+    Privacy: "隐私设置",
+    "Order history": "订单历史",
+    "Payment options": "付款方式",
+    "Address book": "地址簿",
+    Settings: "设置",
+    Dashboard: "控制面板",
+    Content: "内容管理",
+    Create: "创建",
+    Next: "下一步",
+    Back: "上一步",
+    Save: "保存",
+    Publish: "立即发布",
+    Post: "发帖",
+    Cancel: "取消",
+    Confirm: "确认",
+    Delete: "删除",
+    Edit: "编辑",
+    Close: "关闭",
+    Done: "完成",
+    "Sign in": "登录",
+    "Sign out": "退出登录"
+  };
+  const dictJson = JSON.stringify(quickDict);
+  const signalJson = JSON.stringify(TRANSLATE_SIGNAL_TOKEN);
+  const jsCode = `(function(){
+    var SIGNAL=${signalJson};
+    var D=${dictJson};
+    var lowerD={};
+    Object.keys(D).forEach(function(k){lowerD[k.toLowerCase()]=D[k];});
+
+    function restoreAll(){
+      window.__mxZhActive=false;
+      if(window.__mxZhObs){window.__mxZhObs.disconnect();window.__mxZhObs=null;}
+      if(window.__mxZhTimer){clearTimeout(window.__mxZhTimer);window.__mxZhTimer=null;}
+      if(Array.isArray(window.__mxTrackedList)){
+        for(var i=0;i<window.__mxTrackedList.length;i++){
+          var item=window.__mxTrackedList[i];
+          try{item.node.nodeValue=item.orig;}catch(e){}
+        }
+      }
+      window.__mxTrackedList=[];
+      window.__mxDoneNodes=null;
+      window.__mxPendingMap=null;
+      document.title=document.title.split(SIGNAL).join('');
+      var b=document.getElementById('__mx_zh_badge');
+      if(b)b.remove();
+    }
+
+    if(window.__mxZhActive){
+      restoreAll();
+      return;
+    }
+
+    window.__mxZhActive=true;
+    window.__mxTrackedList=[];
+    window.__mxOrigMap=new WeakMap();
+    window.__mxDoneNodes=new WeakSet();
+    window.__mxPendingMap=new Map();
+    window.__mxMemCache=window.__mxMemCache||new Map();
+
+    var SKIP_TAGS={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1,SVG:1};
+    var HAS_FOREIGN=/[A-Za-z\\u00C0-\\u024F\\u0400-\\u04FF\\u3040-\\u30FF\\uAC00-\\uD7AF]/;
+    var IS_EMAIL=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    var IS_URL=/^(https?:\\/\\/|www\\.)\\S+$/i;
+
+    function isSkippedElement(el){
+      var cur=el;
+      while(cur){
+        if(cur.id==='__mx_zh_badge')return true;
+        if(cur.tagName&&SKIP_TAGS[cur.tagName])return true;
+        if(cur.isContentEditable)return true;
+        cur=cur.parentElement||cur.host||null;
       }
       return false;
     }
-    function translateRoot(root){
-      var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
-      var n;
-      while((n=walker.nextNode())){
-        var p=n.parentElement;
-        if(!p||isEditable(p))continue;
-        var raw=n.nodeValue||'';
+
+    function updateBadge(text,bg){
+      var b=document.getElementById('__mx_zh_badge');
+      if(!b){
+        b=document.createElement('div');
+        b.id='__mx_zh_badge';
+        b.onclick=restoreAll;
+        document.body.appendChild(b);
+      }
+      b.textContent=text;
+      b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:2147483647;background:'+(bg||'#059669')+';color:#fff;padding:8px 15px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,-apple-system,sans-serif;user-select:none;transition:all .2s;';
+    }
+
+    function replaceNodeText(node,raw,trimmed,translated){
+      if(!translated||translated===trimmed)return;
+      if(!window.__mxOrigMap.has(node)){
+        window.__mxOrigMap.set(node,raw);
+        window.__mxTrackedList.push({node:node,orig:raw});
+      }
+      var lead=(raw.match(/^\\s*/)||[''])[0];
+      var trail=(raw.match(/\\s*$/)||[''])[0];
+      window.__mxDoneNodes.add(node);
+      node.nodeValue=lead+translated+trail;
+    }
+
+    function walkRoot(root){
+      if(!root)return;
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_ALL,null);
+      var cur;
+      while((cur=walker.nextNode())){
+        if(cur.nodeType===1){
+          if(cur.shadowRoot)walkRoot(cur.shadowRoot);
+          continue;
+        }
+        if(cur.nodeType!==3)continue;
+        if(window.__mxDoneNodes.has(cur))continue;
+        var p=cur.parentElement;
+        if(!p||isSkippedElement(p))continue;
+        var raw=cur.nodeValue||'';
         var trimmed=raw.trim();
-        if(!trimmed||trimmed.length>80)continue;
-        var hit=D[trimmed]||lowerMap[trimmed.toLowerCase()];
-        if(!hit){
-          var m1=trimmed.match(/^Last\\s+(\\d+)\\s+days$/i);
-          if(m1)hit='最近 '+m1[1]+' 天';
+        if(!trimmed||trimmed.length<2||trimmed.length>2000)continue;
+        if(!HAS_FOREIGN.test(trimmed))continue;
+        if(IS_EMAIL.test(trimmed)||IS_URL.test(trimmed))continue;
+
+        var quick=D[trimmed]||lowerD[trimmed.toLowerCase()]||window.__mxMemCache.get(trimmed);
+        if(quick){
+          replaceNodeText(cur,raw,trimmed,quick);
+          continue;
         }
-        if(hit&&trimmed!==hit){
-          if(!p.hasAttribute('data-mx-orig'))p.setAttribute('data-mx-orig',raw);
-          n.nodeValue=raw.replace(trimmed,hit);
+
+        var arr=window.__mxPendingMap.get(trimmed);
+        if(!arr){
+          arr=[];
+          window.__mxPendingMap.set(trimmed,arr);
         }
+        if(arr.indexOf(cur)===-1)arr.push(cur);
       }
     }
-    window.__matrixZhActive=true;
-    translateRoot(document.body);
-    window.__matrixZhObs=new MutationObserver(function(){
-      if(window.__matrixZhActive)translateRoot(document.body);
-    });
-    window.__matrixZhObs.observe(document.body,{childList:true,subtree:true});
-    var badge=document.createElement('div');
-    badge.id='__mx_zh_badge';
-    badge.textContent='已转中文 · 点击还原英文';
-    badge.style.cssText='position:fixed;right:18px;bottom:18px;z-index:2147483647;background:#059669;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,sans-serif;';
-    badge.onclick=function(){
-      window.__matrixZhActive=false;
-      if(window.__matrixZhObs){window.__matrixZhObs.disconnect();window.__matrixZhObs=null;}
-      document.querySelectorAll('[data-mx-orig]').forEach(function(el){
-        if(el.childNodes.length===1&&el.childNodes[0].nodeType===3){
-          el.childNodes[0].nodeValue=el.getAttribute('data-mx-orig');
-        }
-        el.removeAttribute('data-mx-orig');
-      });
-      badge.remove();
+
+    function pulseMainTranslator(){
+      if(!window.__mxPendingMap||window.__mxPendingMap.size===0){
+        updateBadge('✓ 已转中文 · 点击还原英文','#059669');
+        return;
+      }
+      updateBadge('正在全页智能转中文 ('+window.__mxPendingMap.size+' 处)…','#0284c7');
+      if(document.title.indexOf(SIGNAL)===-1){
+        document.title=SIGNAL+document.title;
+        setTimeout(function(){
+          document.title=document.title.split(SIGNAL).join('');
+        },4500);
+      }
+    }
+
+    window.__mxTakePendingTexts=function(){
+      document.title=document.title.split(SIGNAL).join('');
+      if(!window.__mxPendingMap)return[];
+      return Array.from(window.__mxPendingMap.keys());
     };
-    document.body.appendChild(badge);
+
+    window.__mxApplyTranslatedMap=function(map){
+      if(!window.__mxZhActive||!window.__mxPendingMap)return;
+      if(map&&typeof map==='object'){
+        Object.keys(map).forEach(function(src){
+          var dst=map[src];
+          if(!dst)return;
+          window.__mxMemCache.set(src,dst);
+          var nodes=window.__mxPendingMap.get(src);
+          if(nodes){
+            for(var i=0;i<nodes.length;i++){
+              var nd=nodes[i];
+              var curRaw=nd.nodeValue||'';
+              replaceNodeText(nd,curRaw,src,dst);
+            }
+            window.__mxPendingMap.delete(src);
+          }
+        });
+      }
+      updateBadge('✓ 已全页转中文 · 点击还原英文','#059669');
+    };
+
+    walkRoot(document.body);
+    pulseMainTranslator();
+
+    window.__mxZhObs=new MutationObserver(function(){
+      if(!window.__mxZhActive)return;
+      if(window.__mxZhTimer)clearTimeout(window.__mxZhTimer);
+      window.__mxZhTimer=setTimeout(function(){
+        if(!window.__mxZhActive)return;
+        var beforeSize=window.__mxPendingMap?window.__mxPendingMap.size:0;
+        walkRoot(document.body);
+        var afterSize=window.__mxPendingMap?window.__mxPendingMap.size:0;
+        if(afterSize>beforeSize)pulseMainTranslator();
+      },450);
+    });
+    window.__mxZhObs.observe(document.body,{childList:true,subtree:true});
   })();`;
   return `javascript:${encodeURIComponent(jsCode)}`;
 }
@@ -2068,10 +2312,8 @@ function customizeProfileBeforeLaunch(userDataDir, profile) {
   const profileExit = prefs.profile || {};
   profileExit.exit_type = "Normal";
   profileExit.exited_cleanly = true;
+  profileExit.name = `#${profile.serialNumber} ${profile.name}`;
   prefs.profile = profileExit;
-  const profileInfo = prefs.profile || {};
-  profileInfo.name = `#${profile.serialNumber} ${profile.name}`;
-  prefs.profile = profileInfo;
   try {
     fs.writeFileSync(prefPath, JSON.stringify(prefs), "utf8");
   } catch {
@@ -2412,6 +2654,7 @@ class BrowserLauncher {
     } = await this.prepareEnvironment(profileId);
     const iconPath = ensureProfileBadgeIcon(userDataDir, profile.serialNumber);
     customizeProfileBeforeLaunch(userDataDir, profile);
+    clearStaleDevToolsPortFile(userDataDir);
     const args = buildBrowserLaunchArgs({
       fingerprint: profile.fingerprint,
       isFingerprintChromium,
@@ -2423,10 +2666,15 @@ class BrowserLauncher {
     const hasSavedSession = this.hasSavedSession(userDataDir);
     const extraUrls = hasSavedSession ? [] : !profile.lastOpenedAt ? urls : [urls[0]];
     const restoreArgs = hasSavedSession ? ["--restore-last-session"] : [];
-    const proc = child_process.spawn(exePath, [...args, ...restoreArgs, startPageUrl, ...extraUrls], {
-      detached: false,
-      stdio: "ignore"
-    });
+    const proc = child_process.spawn(
+      exePath,
+      [...args, "--remote-debugging-port=0", ...restoreArgs, startPageUrl, ...extraUrls],
+      {
+        detached: false,
+        stdio: "ignore"
+      }
+    );
+    const stopTranslator = startTranslatorWatcher(userDataDir);
     void applyCustomIconToProfileWindow({
       userDataDir,
       serialNumber: profile.serialNumber,
@@ -2436,6 +2684,7 @@ class BrowserLauncher {
     this.sessions.set(profileId, { mode: "running_manual", proc });
     this.onStatusChange?.();
     const cleanup = async () => {
+      stopTranslator();
       const cur = this.sessions.get(profileId);
       if (cur && cur.mode === "running_manual" && cur.proc === proc) {
         this.sessions.delete(profileId);
